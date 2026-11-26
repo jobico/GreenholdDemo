@@ -1,0 +1,493 @@
+/*
+  The object pages, the drawers and the Devices grid (the owner's design ideas 2, 3 and 5, CH-1822; CH-1843 to CH-1855).
+  One file for these three parts, after shell.css and parts.css. Colours only from the tokens; nothing moves under reduced motion.
+
+    1. A drawer: the preview's Previous and Next, and a form in a drawer (New item, Copy, Move)
+    2. The object page: head, facts, tabs, the danger zone
+    3. The Devices grid: views, columns, chips, the selection bar
+*/
+
+/* ------------------------------------------------------------------ 1. drawers */
+
+/* Previous and Next in a row's preview (CH-1843). */
+.preview-step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.5rem;
+  margin: 0 0 0.75rem;
+}
+
+.preview-step__where {
+  margin: 0;
+  margin-inline-end: auto;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+.preview-step .button {
+  min-block-size: 1.75rem;
+}
+
+/* A word in the place of a button that has nothing to do here: Previous on the first row. Not a link, and it looks like none. */
+.button.is-off {
+  opacity: 0.5;
+  cursor: default;
+  box-shadow: none;
+}
+
+/* The row whose preview is open stays marked while the drawer is over the list. */
+.list-table tbody tr.is-selected {
+  box-shadow: inset 3px 0 0 var(--gh-primary-text);
+}
+
+/* A form in a drawer (Drawer.razor, CH-1844). The server draws it open; without a script it is a sheet at the right edge of the page
+   with a link behind it that closes it. objects.js opens it as a modal dialog: then it is in the top layer, over the whole window,
+   and the browser's backdrop takes the place of the link. main is a size container, so before that the sheet is placed against
+   main and its content (drawer__in) stays in view while the page scrolls, as the preview's does. */
+dialog.drawer {
+  position: fixed;
+  inset: 0 0 0 auto;
+  z-index: 31;
+  inline-size: min(30rem, 100vw);
+  max-inline-size: 100vw;
+  block-size: auto;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--gh-border);
+  background: var(--gh-overlay);
+  color: var(--gh-text);
+  box-shadow: var(--gh-shadow-lg);
+  overflow: visible;
+}
+
+dialog.drawer:modal {
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-block-size: 100dvh;
+}
+
+dialog.drawer::backdrop {
+  background: var(--gh-scrim);
+}
+
+.drawer-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: var(--gh-scrim);
+}
+
+/* The dialog's own backdrop is there: the link is not needed, and would be a second layer. */
+.drawer-scrim:has(+ dialog.drawer:modal) {
+  display: none;
+}
+
+.drawer__in {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  max-block-size: 100vh;
+  max-block-size: 100dvh;
+  overflow-y: auto;
+}
+
+dialog.drawer:modal .drawer__in {
+  block-size: 100%;
+}
+
+.drawer__head {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 0.875rem 1rem;
+  border-block-end: 1px solid var(--gh-border);
+}
+
+.drawer__titles {
+  flex: 1;
+  min-inline-size: 0;
+}
+
+.drawer__head h2 {
+  margin: 0;
+  font-size: 1.0625rem;
+  overflow-wrap: anywhere;
+}
+
+.drawer__head p {
+  margin: 0.25rem 0 0;
+  color: var(--gh-text-2);
+}
+
+.drawer__close {
+  flex: none;
+  min-block-size: 2rem;
+}
+
+.drawer__body {
+  flex: 1;
+  padding: 1rem;
+}
+
+.drawer-form {
+  display: grid;
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.drawer-form :is(input[type="text"], select) {
+  inline-size: 100%;
+  max-inline-size: none;
+}
+
+.drawer__foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--gh-border);
+}
+
+@media (max-width: 40rem) {
+  dialog.drawer {
+    inline-size: 100vw;
+    border-inline-start: 0;
+  }
+}
+
+/* The drawer slides in once, where motion is allowed: the same two conditions as every motion rule of the Manager (shell.css, part 6). */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) dialog.drawer:modal {
+    animation: drawer-in 0.15s ease-out;
+  }
+}
+
+/* Only a short slide: a drawer whose animation a browser holds back (a window in the background) is still whole and readable. */
+@keyframes drawer-in {
+  from {
+    transform: translateX(1.5rem);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog.drawer {
+    animation: none !important;
+  }
+}
+
+/* ------------------------------------------------------------------ 2. the object page (ObjectHead, ObjectFacts, ObjectTabs, ObjectPanel; CH-1845) */
+
+.object-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.75rem 1rem;
+  margin-block-end: 0.875rem;
+}
+
+.object-head__text {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+}
+
+.object-kind {
+  margin: 0 0 0.125rem;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+.object-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.object-title h1 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.object-title h1 .icon {
+  flex: none;
+  inline-size: 1.25rem;
+  block-size: 1.25rem;
+  color: var(--gh-text-2);
+}
+
+.object-lead {
+  margin: 0.25rem 0 0;
+  color: var(--gh-text-2);
+}
+
+.object-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.object-actions form {
+  margin: 0;
+}
+
+/* More: a button that opens a list. The summary is the button; the list is the Manager's menu list (shell.css), placed by shell.js. */
+.object-more > summary.button {
+  inline-size: auto;
+  block-size: auto;
+  gap: 0.25rem;
+  color: var(--gh-text);
+}
+
+.object-more > summary.button .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.menu-list .menu-danger {
+  color: var(--gh-fail-text);
+}
+
+/* An action the person's role does not give: its words, and under them what it needs. Text, not a link. */
+.menu-list .menu-off {
+  display: grid;
+  gap: 0;
+  min-block-size: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--gh-text-2);
+}
+
+.menu-list .menu-off small {
+  font-size: var(--gh-fs-sm);
+}
+
+.object-facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  background: var(--gh-surface);
+  overflow: hidden;
+}
+
+.object-facts > div {
+  min-inline-size: 0;
+  padding: 0.625rem 0.875rem;
+  box-shadow: 1px 0 0 var(--gh-border-soft), 0 1px 0 var(--gh-border-soft);
+}
+
+.object-facts dt {
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+.object-facts dd {
+  margin: 0.125rem 0 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.object-facts__note {
+  display: block;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  font-weight: 500;
+}
+
+.object-facts .fact-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 0.75rem;
+}
+
+.object-tabs li.object-tabs__all {
+  margin-inline-start: auto;
+}
+
+.object-tabs li.object-tabs__all a {
+  color: var(--gh-primary-text);
+}
+
+.object-panel > * + * {
+  margin-block-start: 1rem;
+}
+
+.object-panel + .object-panel {
+  margin-block-start: 1.5rem;
+}
+
+.object-panel__title {
+  margin: 0 0 0.5rem;
+  font-size: 1rem;
+}
+
+.object-panel > .object-panel__title.visually-hidden + * {
+  margin-block-start: 0;
+}
+
+/* A narrow window: the actions take a line of their own, and the tabs' last link stands with the others. */
+@media (max-width: 40rem) {
+  .object-actions {
+    flex: 1 1 100%;
+  }
+
+  .object-tabs li.object-tabs__all {
+    margin-inline-start: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ 3. the Devices grid (CH-1852, CH-1854) */
+
+/* Views: links above the grid, each with how many devices it shows; the one shown now is marked. */
+.grid-views {
+  margin: 0 0 0.75rem;
+}
+
+.grid-views ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grid-views a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 1.75rem;
+  padding: 0 0.75rem;
+  border: 1px solid var(--gh-border-strong);
+  border-radius: 999px;
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.grid-views a:hover {
+  background: var(--gh-hover);
+}
+
+.grid-views a[aria-current="true"] {
+  border-color: var(--gh-primary-text);
+  background: var(--gh-selected);
+}
+
+.grid-views__count {
+  color: var(--gh-text-2);
+  font-weight: 500;
+}
+
+/* Columns: a button in the filter form that opens the list of columns as check boxes. */
+.grid-columns {
+  align-self: flex-end;
+}
+
+.grid-columns > summary.button,
+.object-more > summary.button {
+  inline-size: auto;
+  block-size: auto;
+}
+
+.grid-columns > summary.button {
+  gap: 0.25rem;
+  color: var(--gh-text);
+}
+
+.grid-columns > summary.button .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.grid-columns__list {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 13rem;
+  margin: 0.25rem 0 0;
+  padding: 0.5rem;
+}
+
+.grid-columns__list label {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.5rem;
+  min-block-size: 1.75rem;
+  margin: 0;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* The filter form sizes its fields; a check box of the list keeps its own size and stands before its word. */
+form.filters .grid-columns__list input[type="checkbox"] {
+  flex: none;
+  inline-size: 1rem;
+  min-inline-size: 0;
+  block-size: 1rem;
+  margin: 0;
+}
+
+.grid-columns__fixed {
+  color: var(--gh-text-2);
+}
+
+.filter-chips__clear {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  font-size: var(--gh-fs-sm);
+}
+
+/* The selection bar shows only while a row is selected (objects.js); it names the count and what can be done with the selection. */
+.bulk-bar.is-empty {
+  display: none;
+}
+
+.bulk-bar {
+  background: linear-gradient(var(--gh-selected), var(--gh-selected)), var(--gh-surface);
+}
+
+.bulk-bar__clear {
+  margin-inline-start: auto;
+}
+
+table.devices td.cell-groups {
+  max-inline-size: 16rem;
+  white-space: nowrap;
+}
+
+.cell-groups__more {
+  margin-inline-start: 0.25rem;
+}
+
+/* On a window wide enough for the head to stay in view (design review DR-21), the bar stays with it: the bar under the top bar, the
+   head under the bar. */
+@media (min-width: 64rem) {
+  .list-card .bulk-bar {
+    position: sticky;
+    inset-block-start: var(--gh-top-h);
+    z-index: 3;
+    box-sizing: border-box;
+    min-block-size: 3rem;
+  }
+
+  .list-card:has(.bulk-bar:not(.is-empty, [hidden])) table.devices thead th {
+    inset-block-start: calc(var(--gh-top-h) + 3rem);
+  }
+}

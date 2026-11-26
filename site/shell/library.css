@@ -1,0 +1,156 @@
+/* The Library pages and the Library settings (BL-698, CH-1455, CH-1545 to CH-1547). Tokens only: every colour comes from the theme
+   files, every size from the density tokens of shell.css part 1. Logical properties, no fixed text widths. */
+
+/* A working page's line for the settings that moved to Settings (CH-1395): what is set now, and Change in Settings. */
+.summary-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  padding-block: 8px;
+  padding-inline: 12px;
+  margin-block: 0 var(--gh-gap);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface-2);
+  color: var(--gh-text-2);
+}
+
+.summary-line b {
+  color: var(--gh-text);
+  font-weight: 600;
+}
+
+.summary-line a {
+  color: var(--gh-primary-text);
+  font-weight: 600;
+}
+
+.summary-line .sep {
+  color: var(--gh-text-3);
+}
+
+.summary-line form {
+  margin-inline-start: auto;
+}
+
+/* A count that opens the list it counts (CH-1455). */
+.count-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-color: var(--gh-border-strong);
+  text-underline-offset: 3px;
+}
+
+.count-link:hover {
+  color: var(--gh-primary-text);
+  text-decoration-color: currentColor;
+}
+
+/* The library comparison table (CH-1455, CH-1546): one column per library, the setting's name sticks to the start. */
+.cmp-legend {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding-block: 8px;
+  padding-inline: var(--gh-pad-x);
+}
+
+.cmp-key {
+  inline-size: 12px;
+  block-size: 12px;
+  border-radius: var(--gh-radius-sm);
+  background: var(--gh-warn-bg);
+  border-inline-start: 3px solid var(--gh-warn-fill);
+}
+
+/* As .table-wrap: never wider than its card, and the box its hidden words are placed in (a hidden span widened the page at 390). */
+.cmp-wrap {
+  position: relative;
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.cmp-wrap:focus-visible {
+  outline: 2px solid var(--gh-focus);
+  outline-offset: -2px;
+}
+
+.cmp {
+  border-collapse: collapse;
+  inline-size: 100%;
+}
+
+.cmp th,
+.cmp td {
+  padding-block: 8px;
+  padding-inline: var(--gh-cell-px, 12px);
+  border-block-start: 1px solid var(--gh-border-soft);
+  text-align: start;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+  min-inline-size: 10rem;
+}
+
+.cmp thead th {
+  background: var(--gh-surface-2);
+  color: var(--gh-text);
+}
+
+.cmp .cmp-name {
+  position: sticky;
+  inset-inline-start: 0;
+  background: var(--gh-surface);
+  font-weight: 600;
+  color: var(--gh-text-2);
+  min-inline-size: 12rem;
+}
+
+.cmp thead .cmp-name {
+  background: var(--gh-surface-2);
+}
+
+.cmp-lib {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+}
+
+.cmp-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-block-start: 4px;
+  font-weight: 400;
+}
+
+.cmp-grp th {
+  background: var(--gh-surface-3);
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  text-transform: none;
+}
+
+.cmp td.cmp-odd {
+  background: var(--gh-warn-bg);
+  border-inline-start: 3px solid var(--gh-warn-fill);
+}
+
+.cmp-change {
+  white-space: nowrap;
+}
+
+/* The comparison table in a table group (CH-1571, BL-784): the libraries' columns share one width, headers wrap, and below the width where
+   they fit the region scrolls rather than squeezing a column. */
+.table-group .cmp {
+  table-layout: fixed;
+  min-inline-size: 40rem;
+}
+
+.table-group .cmp th,
+.table-group .cmp td {
+  min-inline-size: 0;
+}

@@ -1,0 +1,344 @@
+/* The demo's own styles: the banner, the tour, the notice and the demo's own pages. The Manager's pages keep
+   their own stylesheets; this adds to them. Colours follow the Manager's mode (data-mode) and the system's. */
+
+:root {
+  --demo-ground: #12301f;
+  --demo-text: #f5f2ec;
+  --demo-link: #bfe8cc;
+  --demo-panel: #ffffff;
+  --demo-panel-text: #12301f;
+  --demo-panel-line: #1f5c3a;
+  --demo-accent: #1f5c3a;
+  --demo-accent-text: #ffffff;
+  --demo-page: #f5f2ec;
+}
+
+:root[data-mode="dark"] {
+  --demo-ground: #0b1a12;
+  --demo-text: #e6efe9;
+  --demo-link: #9fdcb5;
+  --demo-panel: #16261d;
+  --demo-panel-text: #e6efe9;
+  --demo-panel-line: #7fc79a;
+  --demo-accent: #7fc79a;
+  --demo-accent-text: #0b1a12;
+  --demo-page: #111814;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="system"] {
+    --demo-ground: #0b1a12;
+    --demo-text: #e6efe9;
+    --demo-link: #9fdcb5;
+    --demo-panel: #16261d;
+    --demo-panel-text: #e6efe9;
+    --demo-panel-line: #7fc79a;
+    --demo-accent: #7fc79a;
+    --demo-accent-text: #0b1a12;
+    --demo-page: #111814;
+  }
+}
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+  align-items: baseline;
+  padding: 0.5rem 1rem;
+  background: var(--demo-ground);
+  color: var(--demo-text);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+.demo-banner a {
+  color: var(--demo-link);
+}
+
+.demo-banner a:focus-visible,
+.demo-tour a:focus-visible,
+.demo-notice a:focus-visible,
+.demo-notice button:focus-visible,
+.demo-plain a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.demo-banner-links {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1rem;
+}
+
+/* The role switch (BL-855): links to the same page as another role; the role shown is marked. */
+.demo-roles {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.5rem;
+  align-items: baseline;
+}
+
+.demo-roles a[aria-current] {
+  padding: 0 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--demo-link);
+  color: var(--demo-ground);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.demo-preview {
+  padding: 0 0.4rem;
+  border-radius: 0.25rem;
+  background: #ffd84d;
+  color: #12301f;
+}
+
+/* The tour: shown only when the address ends in #tour, so it needs no script. */
+.demo-tour {
+  display: none;
+  position: fixed;
+  right: 1rem;
+  bottom: 1rem;
+  z-index: 1000;
+  max-width: 24rem;
+  padding: 1rem 1.25rem;
+  border: 2px solid var(--demo-panel-line);
+  border-radius: 0.5rem;
+  background: var(--demo-panel);
+  color: var(--demo-panel-text);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+}
+
+.demo-tour:target {
+  display: block;
+}
+
+.demo-tour h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.demo-tour p {
+  margin: 0 0 0.75rem;
+}
+
+.demo-tour-step {
+  font-size: 0.875rem;
+}
+
+.demo-tour-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: baseline;
+}
+
+.demo-tour a {
+  color: inherit;
+}
+
+.demo-tour-next,
+.demo-start {
+  padding: 0.35rem 0.9rem;
+  border-radius: 0.35rem;
+  background: var(--demo-accent);
+  color: var(--demo-accent-text) !important;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+.demo-notice {
+  max-width: 28rem;
+  padding: 1.25rem 1.5rem;
+  border: 2px solid var(--demo-panel-line);
+  border-radius: 0.5rem;
+  background: var(--demo-panel);
+  color: var(--demo-panel-text);
+}
+
+.demo-notice::backdrop {
+  background: rgb(0 0 0 / 40%);
+}
+
+.demo-notice h2 {
+  margin: 0 0 0.5rem;
+  font-size: 1.125rem;
+}
+
+.demo-notice a {
+  color: inherit;
+}
+
+.demo-notice button {
+  padding: 0.35rem 0.9rem;
+  border: 0;
+  border-radius: 0.35rem;
+  background: var(--demo-accent);
+  color: var(--demo-accent-text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The demo's own pages: the start page and the notice pages. */
+body.demo-plain {
+  margin: 0;
+  background: var(--demo-page);
+  color: var(--demo-panel-text);
+  font: 1rem/1.6 Manrope, system-ui, "Segoe UI", sans-serif;
+}
+
+:root[data-mode="dark"] body.demo-plain {
+  color: var(--demo-text);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="system"] body.demo-plain {
+    color: var(--demo-text);
+  }
+}
+
+body.demo-plain main {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 3rem 1rem;
+}
+
+body.demo-plain main a:not(.demo-start) {
+  color: inherit;
+}
+
+.demo-pages {
+  padding-left: 1.25rem;
+}
+
+/* The demo controls in the banner (BL-910): the person, the database, page loading and display. A disclosure, so it opens
+   without the script; the choices that need demo.js are hidden until it shows them. */
+.demo-controls {
+  position: relative;
+  margin-left: auto;
+}
+
+.demo-controls summary {
+  cursor: pointer;
+  color: var(--demo-link);
+  text-decoration: underline;
+}
+
+.demo-controls summary:focus-visible,
+.demo-controls button:focus-visible,
+.demo-controls a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.demo-controls-panel {
+  position: absolute;
+  right: 0;
+  z-index: 1001;
+  display: grid;
+  gap: 0.9rem;
+  width: max-content;
+  max-width: min(26rem, calc(100vw - 2rem));
+  margin-top: 0.5rem;
+  padding: 1rem;
+  border: 2px solid var(--demo-panel-line);
+  border-radius: 0.5rem;
+  background: var(--demo-panel);
+  color: var(--demo-panel-text);
+  box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 25%);
+}
+
+.demo-controls-panel a {
+  color: inherit;
+}
+
+.demo-controls .demo-roles,
+.demo-database {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem 0.6rem;
+  align-items: baseline;
+}
+
+.demo-controls .demo-roles > span:first-child,
+.demo-database > span:first-child {
+  width: 100%;
+  font-weight: 600;
+}
+
+.demo-controls .demo-roles a[aria-current],
+.demo-database a[aria-current] {
+  background: var(--demo-accent);
+  color: var(--demo-accent-text);
+}
+
+.demo-database a[aria-current] {
+  padding: 0 0.4rem;
+  border-radius: 0.25rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.demo-display {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.demo-display[hidden],
+.demo-loading[hidden] {
+  display: none;
+}
+
+.demo-controls fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.demo-controls legend {
+  width: 100%;
+  margin-bottom: 0.25rem;
+  font-weight: 600;
+}
+
+.demo-controls button {
+  padding: 0.25rem 0.7rem;
+  border: 1px solid var(--demo-panel-line);
+  border-radius: 0.35rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.demo-controls button[aria-pressed="true"] {
+  background: var(--demo-accent);
+  color: var(--demo-accent-text);
+}
+
+.demo-hint {
+  width: 100%;
+  margin: 0.25rem 0 0;
+  font-size: 0.8125rem;
+  opacity: 0.85;
+}
+
+/* On a narrow screen the panel opens in the banner, the full width, instead of over the page. */
+@media (max-width: 40rem) {
+  .demo-controls {
+    width: 100%;
+    margin-left: 0;
+  }
+
+  .demo-controls-panel {
+    position: static;
+    width: auto;
+    max-width: none;
+    box-shadow: none;
+  }
+}

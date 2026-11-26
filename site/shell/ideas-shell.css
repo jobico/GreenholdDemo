@@ -1,0 +1,397 @@
+/*
+    The shell's parts from the owner's design ideas (CH-1822): the bell of the top bar and the one Needs you line of a page (CH-1823 to
+    CH-1824), the row Devices and runs on Status, the Ctrl+K rows that find in a list, and the menu that folds. A file of its own, loaded
+    after shell.css. Colours come from the themes' tokens only, so both themes and both modes hold. Anything that moves is inside
+    @media (prefers-reduced-motion: no-preference) and starts with :root:not([data-motion="off"]), as in shell.css.
+*/
+
+/* ---------------------------------------------------------------- the bell (CH-1823) */
+/* A details element: its button is the summary, its panel opens under it. No arrow of a line that opens: it is a button. */
+.bell {
+  position: relative;
+}
+
+.topbar .bell > summary.bell-button {
+  position: relative;
+  cursor: pointer;
+  list-style: none;
+}
+
+.topbar .bell > summary.bell-button::-webkit-details-marker {
+  display: none;
+}
+
+.topbar .bell > summary.bell-button::before {
+  content: none;
+}
+
+.bell[open] > summary.bell-button {
+  background: var(--gh-hover);
+  color: var(--gh-text);
+}
+
+/* The count: text on the failed colour, at the button's corner. It never changes the button's size. */
+.bell-count {
+  position: absolute;
+  inset-block-start: -0.25rem;
+  inset-inline-end: -0.375rem;
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: 0.25rem;
+  border-radius: 999px;
+  background: var(--gh-fail-text);
+  color: var(--gh-surface);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.bell-panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 0.375rem);
+  z-index: 40;
+  inline-size: min(26rem, calc(100vw - 1.5rem));
+  max-block-size: min(34rem, calc(100vh - 6rem));
+  overflow-y: auto;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  background: var(--gh-overlay);
+  box-shadow: var(--gh-shadow-lg);
+  color: var(--gh-text);
+}
+
+.bell-panel p {
+  margin: 0;
+  max-inline-size: none;
+}
+
+.bell-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.625rem 0.875rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+  font-weight: 700;
+}
+
+.bell-none {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 0.875rem;
+  color: var(--gh-text-2);
+}
+
+.bell-none .icon {
+  flex: none;
+  color: var(--gh-ok-text);
+}
+
+.bell-list > li.bell-item {
+  display: grid;
+  grid-template-columns: 1.5rem minmax(0, 1fr);
+  gap: 0.125rem 0.5rem;
+  margin: 0;
+  padding: 0.625rem 0.875rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+}
+
+.bell-item > .icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  margin-block-start: 0.125rem;
+}
+
+.bell-item--warning > .icon {
+  color: var(--gh-warn-text);
+}
+
+.bell-item--failed > .icon {
+  color: var(--gh-fail-text);
+}
+
+.bell-item p {
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.bell-item p.bell-item__title {
+  color: var(--gh-text);
+  font-size: inherit;
+  font-weight: 600;
+}
+
+.bell-item a,
+.bell-foot a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  font-weight: 600;
+}
+
+.bell-panel p.bell-foot {
+  padding: 0.5rem 0.875rem;
+}
+
+/* Movement B (CH-1825): when the count is new the icon swings side to side around its top, four swings that die out, 0.7 seconds,
+   once. Only the icon: the count, the button, the top bar and the layout stay still. Not with less motion, by the system or the
+   administrator's setting. */
+@media (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"]) .bell[data-new] > summary > .icon {
+    transform-origin: 50% 10%;
+    animation: bell-swing 0.7s ease-in-out 1;
+  }
+
+  @keyframes bell-swing {
+    0%,
+    100% {
+      transform: rotate(0);
+    }
+
+    15% {
+      transform: rotate(16deg);
+    }
+
+    35% {
+      transform: rotate(-14deg);
+    }
+
+    55% {
+      transform: rotate(9deg);
+    }
+
+    75% {
+      transform: rotate(-5deg);
+    }
+  }
+}
+
+/* A narrow window: the panel takes the window's width under the top bar, which is the positioned box then. */
+@media (max-width: 40rem) {
+  .bell {
+    position: static;
+  }
+
+  .bell-panel {
+    inset-inline: 0.5rem;
+    inline-size: auto;
+    inset-block-start: calc(100% + 0.25rem);
+  }
+}
+
+/* ---------------------------------------------------------------- the one Needs you line of a page (CH-1824) */
+.needs-you-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+  margin-block: 0 var(--gh-gap);
+  padding: 0.5rem 0.875rem;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  max-inline-size: none;
+  font-weight: 600;
+}
+
+.needs-you-line--warning {
+  background: var(--gh-warn-bg);
+  color: var(--gh-warn-text);
+}
+
+.needs-you-line--failed {
+  background: var(--gh-fail-bg);
+  color: var(--gh-fail-text);
+}
+
+.needs-you-line > .icon {
+  flex: none;
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.needs-you-line__text {
+  flex: 1 1 18rem;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+
+.needs-you-line a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+  color: inherit;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- Status: the row Devices and runs (CH-1826) */
+/* Five tiles, each a link: a word with its icon, a number, one line under it. They wrap when the window is narrow. The colour of a
+   tile's word says its kind; the icon and the word say it too. */
+.stat-row {
+  margin-block: 0 var(--gh-gap);
+}
+
+.stat-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  gap: var(--gh-gap);
+  margin: 0;
+}
+
+/* Every tile of a row is as high as the highest; a list's own space between its items is the grid's here. */
+.stat-tiles > li,
+ul.stat-tiles > li + li {
+  display: grid;
+  margin: 0;
+}
+
+a.stat-tile {
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  text-decoration: none;
+}
+
+a.stat-tile:hover {
+  border-color: var(--gh-control-border);
+  background: var(--gh-hover);
+}
+
+.stat-tile__label {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--gh-text-2);
+  font-weight: 600;
+}
+
+.stat-tile__label .icon {
+  flex: none;
+  inline-size: 1rem;
+  block-size: 1rem;
+}
+
+.stat-tile__number {
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+  font-variant-numeric: tabular-nums;
+}
+
+.stat-tile__sub {
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  overflow-wrap: anywhere;
+}
+
+.stat-tile--ok .stat-tile__label {
+  color: var(--gh-ok-text);
+}
+
+.stat-tile--warning .stat-tile__label {
+  color: var(--gh-warn-text);
+}
+
+.stat-tile--failed .stat-tile__label {
+  color: var(--gh-fail-text);
+}
+
+.stat-tile--running .stat-tile__label {
+  color: var(--gh-run-text);
+}
+
+/* ---------------------------------------------------------------- Ctrl+K: find in a list (CH-1827) */
+/* The one line of hint above the list, and the typed word in a row that sends it to a list's search. */
+.palette-hint {
+  margin: 0;
+  padding: 0.5rem 1rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  max-inline-size: none;
+}
+
+.palette-item mark {
+  background: none;
+  color: var(--gh-text);
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- the menu that folds (CH-1828) */
+/* The button left of the trail. A narrow window has the drawer (design review DR-02) and no fold. */
+.menu-fold-form {
+  margin: 0;
+}
+
+@media (max-width: 52rem) {
+  .menu-fold-form {
+    display: none;
+  }
+}
+
+/* Folded (<html data-menu="folded">, written by the server from the browser's choice), on a window wide enough for the sidebar: the
+   menu is a strip of 3.75rem with its icons. When the pointer or the keyboard focus is in it, it opens over the page to its full
+   width with every word, and it closes when they leave; the page under it does not move. Closed, no word is half shown: each word
+   is cut to nothing and stays there for a screen reader, so every link keeps its name. */
+@media (min-width: 52.0625rem) {
+  :root[data-menu="folded"] .shell {
+    grid-template-columns: 3.75rem minmax(0, 1fr);
+  }
+
+  :root[data-menu="folded"] .sidebar {
+    z-index: 30;
+    inline-size: 3.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  :root[data-menu="folded"] .sidebar:hover,
+  :root[data-menu="folded"] .sidebar:focus-within {
+    inline-size: var(--gh-side-w);
+    box-shadow: var(--gh-shadow-lg);
+  }
+
+  /* The parts keep the full width, so nothing in them moves or wraps when the strip opens. */
+  :root[data-menu="folded"] .sidebar > .brand,
+  :root[data-menu="folded"] .sidebar > .nav,
+  :root[data-menu="folded"] .sidebar > .side-foot {
+    flex-shrink: 0;
+    inline-size: var(--gh-side-w);
+  }
+
+  :root[data-menu="folded"] .sidebar > .nav {
+    flex: 1 1 auto;
+  }
+
+  :root[data-menu="folded"] .sidebar:not(:hover, :focus-within) :is(.nav-text, .nav-heading, .brand-name) {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  :root[data-menu="folded"] .sidebar:not(:hover, :focus-within) :is(.nav-group > summary .icon, .nav-note, .count, .side-foot) {
+    visibility: hidden;
+  }
+
+  :root[data-menu="folded"] .sidebar:not(:hover, :focus-within) > .nav {
+    overflow: hidden;
+  }
+}
+
+@media (min-width: 52.0625rem) and (prefers-reduced-motion: no-preference) {
+  :root:not([data-motion="off"])[data-menu="folded"] .sidebar {
+    transition: inline-size 0.15s ease-out;
+  }
+}

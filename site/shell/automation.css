@@ -1,0 +1,485 @@
+/*
+  The Automation, machine group and image pages in the new design (CH-1455, BL-698): what these pages need beyond shell.css. Loaded by
+  those pages only. Colours are the theme's tokens; sizes the density tokens, so Compact needs nothing here. Logical properties only.
+*/
+
+/* A folder's Rename or Move form: a block under the list's toolbar, in the card, as wide as a field. */
+.folder-change {
+  display: grid;
+  gap: var(--gh-gap);
+  padding: var(--gh-gap) var(--gh-pad-x, 1rem);
+  border-block-end: 1px solid var(--gh-border-soft);
+  background: var(--gh-hover);
+}
+
+.folder-change h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+/* A run's result on top (design review DR-23): the sentence, the bar, the counts. */
+.run-result {
+  display: grid;
+  gap: 0.625rem;
+  padding: var(--gh-pad-y, 0.875rem) var(--gh-pad-x);
+}
+
+.run-result > h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+/* The bar is the part that is done: what waits is the empty track. */
+.run-result .run-bar {
+  background: var(--gh-surface-3);
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.run-result .summary-chips {
+  margin: 0;
+}
+
+/* Needs you as one line on Automation (design review DR-09): the warning's icon, the count, the way to the list. */
+.needs-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  margin-block: 0 var(--gh-gap);
+  padding: 0.5rem var(--gh-pad-x);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-warn-bg);
+  max-width: none;
+}
+
+.needs-line > .icon {
+  flex: none;
+  color: var(--gh-warn-text);
+}
+
+/* The one line that says why a page shows text and no form (design review DR-08). */
+.view-only-note {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-block: 0 0.75rem;
+}
+
+.view-only-note .icon {
+  flex: none;
+}
+
+.folder-change .fld,
+.stack-form .fld {
+  max-inline-size: 45rem;
+}
+
+/* New item: a primary button with its words, its icon before them. */
+#new-item > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+/* A step of a workflow's run: the number once, in its badge; the name as the card's heading. */
+.step-title {
+  margin: 0;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.run-steps .step-card__head .badge,
+.run-steps .step-card__head .status-badge {
+  margin-inline-start: auto;
+}
+
+/* A step in the editor's list: the number in its badge, the name as the link. */
+.step-card__head > a {
+  font-weight: 700;
+}
+
+/* The side column's cards stand one under another. */
+.page-aside > .card + .card,
+.page-aside > .card + .detail-section,
+.page-aside > .detail-section + .card,
+.page-aside > .summary-chips + .card,
+.page-aside > .summary-chips + .detail-section {
+  margin-block-start: var(--gh-gap);
+}
+
+/* Waiting for a second administrator: the warning colour on the card's head. */
+.second-signer .card-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.second-signer .card-head .icon {
+  color: var(--gh-warn-text);
+}
+
+.second-signer .card-body > * + * {
+  margin-block-start: 0.5rem;
+}
+
+/* Collected files (BL-1162): a file's Download link stands apart from its name and size. */
+.run-files a {
+  margin-inline-start: 0.5rem;
+}
+
+/* The Stop card (BL-1196): a paragraph after a Stop form gets the space the card's other paragraphs have. */
+#stop .card-body > * + * {
+  margin-block-start: 0.5rem;
+}
+
+/* Forms in a card of the side column: one field a row. */
+.stack-form {
+  display: grid;
+  gap: 0.25rem;
+}
+
+/* A number column: the digits line up (the column starts where its header does). */
+td.number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The list of an item's starts: a link, its status and its version on one line. */
+.run-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.run-list > li + li {
+  margin-block-start: 0.375rem;
+}
+
+/* A count that opens the filtered list (an image's clones). */
+a.count-link {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+/* The New image card under the heading. */
+.new-image .form-row {
+  max-inline-size: 45rem;
+}
+
+/* The fieldset that disables an editor form while its version waits (BL-761): no box of its own, so the form lays out as without it. */
+fieldset.editor-lock,
+.editor-panel fieldset.editor-lock {
+  display: contents;
+}
+
+/* ================= the run page of design idea 7 (CH-1837, CH-1838) =================
+   How far the run is, the failures in their own card, the devices in the order the person chose. Colours only from the tokens. Nothing
+   here moves or fades, so reduced motion needs no rule. */
+.run-live {
+  display: grid;
+  gap: var(--gh-gap, 1rem);
+  min-inline-size: 0;
+}
+
+.run-live > * {
+  min-inline-size: 0;
+}
+
+.run-progress {
+  display: grid;
+  gap: 0.625rem;
+  padding: var(--gh-pad-y, 0.875rem) var(--gh-pad-x);
+}
+
+.run-progress__line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem 0.75rem;
+}
+
+.run-progress__line h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.run-progress__state {
+  margin: 0;
+  margin-inline-start: auto;
+  font-size: var(--gh-fs-sm);
+  max-inline-size: none;
+}
+
+.run-progress__numbers {
+  display: grid;
+  gap: 0.625rem;
+}
+
+/* The bar is the part that is done or runs: succeeded, failed, running. What waits is the empty track. */
+.run-progress .run-bar {
+  max-width: none;
+  border-radius: 999px;
+  background: var(--gh-surface-3);
+  overflow: hidden;
+}
+
+/* The four counts: an icon, the number, the word. The colour is on the icon only; the word says the same. */
+.run-tally {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  margin: 0;
+}
+
+.run-tally li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 600;
+}
+
+.run-tally b {
+  font-size: 1.0625rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.run-tally .icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+}
+
+.run-tally__failed .icon {
+  color: var(--gh-failed-text);
+}
+
+.run-tally__ok .icon {
+  color: var(--gh-success-text);
+}
+
+.run-tally__running .icon {
+  color: var(--gh-running-text);
+}
+
+.run-tally__waiting .icon,
+.run-tally__other .icon {
+  color: var(--gh-text-2);
+}
+
+/* The failures: a device, its result, why, and the way to its Run. */
+.run-failures .card-head h2 {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.run-failures .card-head .icon {
+  color: var(--gh-failed-text);
+}
+
+.run-failure-list {
+  margin: 0;
+}
+
+.run-failure-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem var(--gh-pad-x);
+  border-block-end: 1px solid var(--gh-border-soft);
+}
+
+.run-failure-list > li:last-child {
+  border-block-end: 0;
+}
+
+.run-failure__device {
+  min-inline-size: 8rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.run-failure__why {
+  flex: 1 1 14rem;
+  color: var(--gh-text-2);
+}
+
+.run-failure-list a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 1.5rem;
+}
+
+.run-failure-more {
+  margin: 0;
+  padding: 0.5rem var(--gh-pad-x);
+  font-size: var(--gh-fs-sm);
+}
+
+/* The line a person without Dispatch: View reads in place of the devices (CH-1839). */
+.run-no-devices {
+  margin: 0;
+  max-inline-size: none;
+}
+
+/* ================= the outline of options (CH-1891, CH-1893): the job editor's task panel and the Start page =================
+   One line per option: its name, its value in a few words and a dot when the value is not the default, a chevron that turns when the
+   line opens. The page renders every part; outline.js hides all but the open one. Colours only from the tokens. */
+.option-outline {
+  margin-block: 0.75rem 1rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+}
+
+.option-line__head {
+  margin: 0;
+  font-size: inherit;
+  font-weight: inherit;
+}
+
+button.option-line__button {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0.75rem;
+  inline-size: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.25rem;
+  border: 0;
+  border-block-start: 1px solid var(--gh-border-soft);
+  border-radius: 0;
+  background: none;
+  color: var(--gh-text);
+  font-weight: 400;
+  text-align: start;
+}
+
+button.option-line__button:hover {
+  background: var(--gh-hover);
+}
+
+.option-line__title {
+  flex: 0 0 auto;
+  min-inline-size: 9.5rem;
+  font-weight: 600;
+}
+
+.option-line__dot {
+  display: inline-block;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  margin-inline-start: 0.375rem;
+  border-radius: 50%;
+  background: var(--gh-primary);
+  vertical-align: middle;
+}
+
+.option-line__summary {
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  overflow: hidden;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm, 0.875rem);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.option-line__chevron {
+  flex: 0 0 auto;
+  margin-inline: auto 0.25rem;
+  inline-size: 0.5rem;
+  block-size: 0.5rem;
+  border-inline-end: 2px solid currentColor;
+  border-block-end: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.option-line__button[aria-expanded="true"] .option-line__chevron {
+  transform: rotate(45deg);
+}
+
+.option-line__panel {
+  padding: 0.25rem 0.25rem 1rem;
+}
+
+.option-line__panel[hidden] {
+  display: none;
+}
+
+/* At a narrow width the summary goes under the name. */
+@media (max-width: 40rem) {
+  button.option-line__button {
+    flex-wrap: wrap;
+    row-gap: 0.125rem;
+  }
+
+  .option-line__summary {
+    order: 3;
+    flex-basis: 100%;
+    white-space: normal;
+  }
+}
+
+.option-line__changed[hidden],
+[data-show-if][hidden],
+.pick-list > li[hidden] {
+  display: none;
+}
+
+/* Where on the Start page (CH-1893): the chosen ones as chips, a list that scrolls, the match count. */
+.pick-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin-block-end: 0.5rem;
+}
+
+.pick-chips[hidden] {
+  display: none;
+}
+
+button.pick-chip {
+  min-height: 2rem;
+  padding: 0.125rem 0.625rem;
+  border: 1px solid var(--gh-control-border);
+  border-radius: 999px;
+  background: var(--gh-surface-2);
+  color: var(--gh-text);
+  font-weight: 400;
+}
+
+button.pick-chip::after {
+  content: "\00d7";
+  margin-inline-start: 0.375rem;
+  color: var(--gh-text-2);
+}
+
+.pick-list {
+  max-block-size: 16rem;
+  overflow-y: auto;
+  margin-block: 0.5rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--gh-border-soft);
+  border-radius: var(--gh-radius, 0.375rem);
+}
+
+/* Start's Where in one column: the search, the list (in columns of its own) and the pasted list under each other; shell.css lays out
+   the older device pick in columns. A disabled Review looks unavailable; its reason stands beside it. */
+.start-form .device-pick {
+  columns: auto;
+}
+
+.start-form .pick-list {
+  columns: 16rem;
+  column-gap: 1.5rem;
+}
+
+.start-form .pick-list > li {
+  break-inside: avoid;
+}
+
+.start-form button[type="submit"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}

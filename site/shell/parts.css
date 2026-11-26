@@ -1,0 +1,297 @@
+/* Shared parts of wave 3 (CH-1492, BL-753): the Confirm card, the member list and its picker. Colours are tokens only; sizes from the
+   density tokens where there is one. Loaded by the parts themselves (HeadContent), so a page that uses none does not load it. */
+
+/* --- Confirm: the danger colour on its edge, its words say it too. --- */
+.confirm-card--danger {
+  border-color: var(--gh-failed-text);
+}
+
+.confirm-card__body > * + * {
+  margin-block-start: 0.875rem;
+}
+
+.confirm-card__body > .facts:first-child {
+  margin-block-end: 0;
+}
+
+.confirm-list {
+  margin-block-end: 0;
+  margin-inline: 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: 0.375rem;
+  max-inline-size: 75ch;
+}
+
+.confirm-card__form {
+  max-inline-size: 45rem;
+}
+
+.confirm-card__stop .buttons {
+  margin-block-start: 0.5rem;
+}
+
+/* --- A list's selection (design review DR-04): a narrow first column of check boxes, and the bar that counts them. --- */
+.select-cell,
+table.devices td.select-cell {
+  inline-size: 2.25rem;
+  min-width: 0;
+  padding-inline-end: 0;
+}
+
+/* The short columns (the agent's version, the key) need less than the list's usual smallest column, so the new columns fit beside
+   an open preview on a wide window. */
+table.devices td.cell-short {
+  min-width: 4rem;
+}
+
+/* The operating system's caption is the longest cell of a row (CH-1867): at a desktop width it ends in an ellipsis, with the whole text in
+   its tooltip (shell.js, cutShort), so a normal row is one line and the last column keeps its padding at 1,280 px. */
+@media (min-width: 48.0625rem) {
+  table.devices td.cell-os {
+    max-inline-size: 10rem;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+}
+
+/* Seven columns have to fit the card at 1,280 px beside the menu (CH-1867): the Devices list's cells take a side
+   padding, 0.375rem, so the last column ends inside the card with its padding and no row needs a second line. */
+@media (min-width: 48.0625rem) {
+  table.devices {
+    --gh-cell-px: 0.375rem;
+  }
+}
+
+/* With every optional column chosen the seven do not fit the card below about 1,400 px, and the page must not scroll sideways: the table's
+   own region scrolls, and its head stays with the table (a scrolling region cannot hold a head in view under the top bar). CH-1867. */
+@media (min-width: 64rem) {
+  .list-card .table-wrap:has(> table.devices[data-all-columns="true"]) {
+    overflow-x: auto;
+  }
+
+  table.devices[data-all-columns="true"] thead th {
+    position: static;
+  }
+}
+
+.select-cell[hidden],
+.bulk-bar[hidden] {
+  display: none;
+}
+
+.bulk-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.625rem;
+  padding: 0.5rem var(--gh-pad-x);
+  border-block-end: 1px solid var(--gh-border);
+  background: var(--gh-surface-2);
+}
+
+/* The three actions are not built: they look as a button that cannot be pressed looks (needs.css). */
+.bulk-bar button:disabled {
+  background: var(--gh-surface-2);
+  border-color: var(--gh-border-strong);
+  color: var(--gh-text-3);
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.bulk-bar__count {
+  margin: 0;
+  margin-inline-end: 0.5rem;
+  font-weight: 700;
+}
+
+.bulk-bar__note {
+  margin: 0;
+  font-size: var(--gh-fs-sm);
+}
+
+.tag--attention {
+  background: var(--gh-warn-bg);
+  color: var(--gh-warn-text);
+}
+
+/* The advisory as a line that opens (design review DR-27); here, not in dispatch.css, because the Devices list does not load that file. */
+.advisory {
+  margin-block: 0 var(--gh-gap);
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+.advisory > summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.advisory > summary .icon {
+  color: var(--gh-run-text, currentColor);
+}
+
+.advisory > summary span {
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.advisory__body {
+  margin-block-start: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+}
+
+.advisory__body > p {
+  margin-block: 0 0.375rem;
+}
+
+.advisory__body > p:last-child {
+  margin-block-end: 0;
+}
+
+/* Approvals: the count and Sign selected above the list (design review DR-28). */
+.approvals-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  padding: 0.5rem var(--gh-pad-x);
+  border-block-end: 1px solid var(--gh-border);
+  background: var(--gh-surface-2);
+}
+
+.approvals-bar__count {
+  margin: 0;
+  font-weight: 700;
+}
+
+.approvals-bar__count[hidden],
+[data-approvals-all][hidden] {
+  display: none;
+}
+
+/* An empty member list in one line (design review DR-19). */
+.members__none {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.875rem;
+  margin: 0;
+  max-width: none;
+  color: var(--gh-text-2);
+}
+
+/* --- Member list: one row per member, a check box to remove it. --- */
+.members__list,
+.picker__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  max-block-size: 22rem;
+  overflow-y: auto;
+}
+
+.members__row,
+.picker__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.625rem;
+  min-block-size: var(--gh-row-h);
+  padding: 0.25rem var(--gh-pad-x);
+  /* A row holds its own hidden words (the "Open" link's device name): without this they are placed against the page, outside the list's
+     scroll box, and a long list made the page scroll far past its end (design review DR-01). */
+  position: relative;
+}
+
+.members__row + .members__row,
+.picker__row + .picker__row {
+  border-block-start: 1px solid var(--gh-border);
+}
+
+.members__name {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.members__detail {
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+.members__open {
+  margin-inline-start: auto;
+}
+
+/* --- The picker: a dialog over the page, drawn open by the server (pick=1). --- */
+.picker-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 10vh 1rem 1rem;
+  background: var(--gh-scrim);
+}
+
+.picker {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  inline-size: 100%;
+  max-inline-size: 40rem;
+  max-block-size: 80vh;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--gh-border);
+  border-radius: 0.875rem;
+  background: var(--gh-overlay);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.picker__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.picker__head h2 {
+  margin: 0;
+}
+
+.picker__search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.picker__search label {
+  flex: 0 0 auto;
+}
+
+.picker__search input[type="search"] {
+  flex: 1 1 12rem;
+  min-inline-size: 0;
+}
+
+.picker__count,
+.picker__note {
+  margin: 0;
+}
+
+.picker__form > * + * {
+  margin-block-start: 0.625rem;
+}

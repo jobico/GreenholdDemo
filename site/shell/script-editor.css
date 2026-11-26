@@ -1,0 +1,228 @@
+/*
+  The script editor (CH-1460, CH-1468): the frame, the toolbar and the box of Components/Layout/ScriptEditor.razor; CodeMirror's own
+  rules are in script-editor.js and take their colours from the --code-* properties below. Loaded on the editor page only.
+
+  Every --code-* property is the theme's --gh-code-* token (Assets/themes, CH-1455), measured in both themes and both modes by
+  ThemeContrastTests (every syntax colour on the page, the current line and the selection); this file defines no colour of its own.
+*/
+
+.script-field {
+  --code-bg: var(--gh-code-bg);
+  --code-fg: var(--gh-code-fg);
+  --code-gutter-bg: var(--gh-code-gutter-bg);
+  --code-gutter-fg: var(--gh-code-gutter-fg);
+  --code-gutter-active-fg: var(--gh-code-gutter-active-fg);
+  --code-gutter-border: var(--gh-border);
+  --code-active-line: var(--gh-code-active-line);
+  --code-selection: var(--gh-code-selection);
+  --code-keyword: var(--gh-code-keyword);
+  --code-string: var(--gh-code-string);
+  --code-variable: var(--gh-code-variable);
+  --code-command: var(--gh-code-command);
+  --code-comment: var(--gh-code-comment);
+  --code-number: var(--gh-code-number);
+  --code-operator: var(--gh-code-operator);
+  min-width: 0;
+}
+
+.ce {
+  border: 1px solid var(--gh-control-border);
+  border-radius: 0.375rem;
+  background: var(--code-bg);
+  overflow: hidden;
+  min-width: 0;
+}
+
+.ce:focus-within {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: 2px;
+}
+
+.script-field.is-over .ce {
+  border-color: var(--gh-failed-fill);
+}
+
+.ce-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+  padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--gh-border);
+  background: var(--gh-bg);
+  font-size: 0.875rem;
+  color: var(--gh-text-muted);
+}
+
+.ce-engine {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.ce-engine label {
+  font-weight: 600;
+  color: var(--gh-text);
+  white-space: nowrap;
+}
+
+.ce-engine select {
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  /* A control keeps the page's size, not the toolbar's smaller text. */
+  font-size: 1rem;
+}
+
+.ce-lang,
+.ce-ro {
+  font-weight: 600;
+  color: var(--gh-text);
+}
+
+.ce-tools {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  margin-inline-start: auto;
+  min-width: 0;
+}
+
+.ce-tools[hidden],
+.ce-host[hidden],
+.ce textarea.code[hidden] {
+  display: none;
+}
+
+.ce-tools .choice {
+  margin: 0;
+  align-items: center;
+  line-height: 1;
+  font-weight: 600;
+  color: var(--gh-text);
+}
+
+.ce-tools .choice input {
+  margin: 0;
+}
+
+.ce-stat {
+  font-variant-numeric: tabular-nums;
+}
+
+.script-field.is-over .ce-count {
+  color: var(--gh-failed-text);
+  font-weight: 600;
+}
+
+/* A steady height of about 14 lines, never more than 60% of the window; the person may make it taller. */
+.ce-host {
+  height: min(24rem, 60vh);
+  min-height: 12rem;
+  max-height: 85vh;
+  resize: vertical;
+  overflow: hidden;
+  font-size: 0.875rem;
+}
+
+.ce-host .cm-editor {
+  height: 100%;
+}
+
+.ce textarea.code {
+  display: block;
+  width: 100%;
+  border: 0;
+  border-radius: 0;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  tab-size: 4;
+}
+
+.ce-host .cm-panel.cm-search {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 2.25rem 0.5rem 0.625rem;
+  font-size: 0.875rem;
+}
+
+.ce-host .cm-panel.cm-search br {
+  flex-basis: 100%;
+  height: 0;
+}
+
+.ce-host .cm-panel.cm-search label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.ce-host .cm-textfield,
+.ce-host .cm-button {
+  margin: 0;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--gh-text-muted);
+  border-radius: 0.25rem;
+  background: var(--gh-surface);
+  background-image: none;
+  color: var(--gh-text);
+  font: inherit;
+}
+
+.ce-host .cm-textfield:focus-visible,
+.ce-host .cm-button:focus-visible,
+.ce-host .cm-panel.cm-search [name="close"]:focus-visible {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: 1px;
+}
+
+.ce-host .cm-panel.cm-search [name="close"] {
+  color: var(--gh-text);
+  font-size: 1.25rem;
+}
+
+@media (max-width: 48rem) {
+  /* The engine list takes the whole row under its label, so its longest choice shows in full. */
+  .ce-engine {
+    flex-wrap: wrap;
+    width: 100%;
+  }
+
+  .ce-engine select {
+    flex: 1 1 100%;
+    width: 100%;
+  }
+
+  .ce-tools {
+    margin-inline-start: 0;
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  /* 16px: a phone does not zoom into the field on focus. */
+  .ce-host,
+  .ce textarea.code {
+    font-size: 1rem;
+  }
+
+  .ce-host {
+    height: min(24rem, 55vh);
+  }
+}
+
+/* A read-only script (its version waits for a signature, BL-761): Tab moves through it, so the text itself shows the ring, and the
+   frame's ring steps aside. Editable, Tab indents and the frame's ring stays. */
+.ce:has(.cm-content[aria-readonly="true"]:focus-visible) {
+  outline: none;
+}
+
+.ce-host .cm-content[aria-readonly="true"]:focus-visible {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: -3px;
+}

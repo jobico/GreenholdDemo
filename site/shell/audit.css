@@ -1,0 +1,241 @@
+/* The Audit page (CH-1833 to CH-1836): the readable list, the entry's own page and the entry drawer. Colours only from the tokens. */
+
+/* ---------- the list: a sentence a row ---------- */
+table.audit :is(td, th) {
+  vertical-align: top;
+}
+
+table.audit tbody td {
+  padding-block: 0.5rem;
+}
+
+/* The sentence wraps; the rule of the old Action column (no break inside a dotted name) is for the technical line only. */
+table.audit td.audit-what {
+  min-width: 14rem;
+  max-inline-size: 44rem;
+  white-space: normal;
+}
+
+.audit-sub {
+  display: block;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  font-weight: 500;
+}
+
+.audit-who {
+  font-weight: 700;
+  unicode-bidi: isolate;
+}
+
+a.audit-who {
+  color: var(--gh-text);
+  text-decoration: underline;
+  text-decoration-color: var(--gh-border-strong);
+  text-underline-offset: 3px;
+}
+
+a.audit-who:hover,
+a.audit-who:focus-visible {
+  color: var(--gh-primary-text);
+  text-decoration-color: currentColor;
+}
+
+.audit-sentence {
+  display: inline-block;
+  min-block-size: 1.5rem;
+  color: var(--gh-text);
+  font-weight: 600;
+}
+
+a.audit-sentence {
+  text-decoration: underline;
+  text-decoration-color: var(--gh-border-strong);
+  text-underline-offset: 3px;
+}
+
+a.audit-sentence:hover,
+a.audit-sentence:focus-visible {
+  color: var(--gh-primary-text);
+  text-decoration-color: currentColor;
+}
+
+table.audit tbody tr:has(a.audit-sentence):hover {
+  background: var(--gh-hover);
+}
+
+/* A text that somebody recorded: its own element, in quotes, set apart from the words of the sentence. */
+/* Isolated: a value that ends in right-to-left letters does not pull the words or the number beside it to its other side. */
+.audit-value {
+  unicode-bidi: isolate;
+  padding-inline: 0.1875rem;
+  border-radius: 0.1875rem;
+  background: var(--gh-surface-3);
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+
+.audit-value--id,
+.audit-technical {
+  font-family: var(--gh-mono);
+  font-size: 0.8125rem;
+}
+
+.audit-number {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Under the sentence: the action and the subject exactly as recorded. */
+.audit-tech {
+  display: block;
+  margin-block-start: 0.125rem;
+  color: var(--gh-text-2);
+  font-family: var(--gh-mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  overflow-wrap: anywhere;
+}
+
+.audit-tech__subject::before {
+  content: " \00B7  ";
+}
+
+/* ---------- one entry: the drawer's body and the entry's own page ---------- */
+.audit-entry {
+  display: grid;
+  gap: 0.75rem;
+  min-inline-size: 0;
+}
+
+.audit-entry > * {
+  margin: 0;
+  min-inline-size: 0;
+}
+
+.audit-entry__sentence {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  max-inline-size: none;
+}
+
+.audit-entry h3 {
+  margin-block-start: 0.5rem;
+  font-size: 1rem;
+}
+
+.audit-entry__facts dd {
+  overflow-wrap: anywhere;
+}
+
+/* The detail exactly as stored: unbroken, in the code face, scrolling sideways. Drawn strictly left to right, one character after the
+   other, so a direction character in a recorded text cannot reorder what is read; the text itself is not changed. */
+pre.audit-raw {
+  margin: 0;
+  padding: 0.75rem;
+  max-block-size: 24rem;
+  overflow: auto;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface-2);
+  color: var(--gh-text);
+  font-family: var(--gh-mono);
+  font-size: 0.8125rem;
+  white-space: pre;
+  overflow-wrap: normal;
+  direction: ltr;
+  unicode-bidi: bidi-override;
+}
+
+.audit-entry__copy {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+}
+
+/* On its own page the entry keeps a width that reads; the card uses the page's width, as every card does. */
+.audit-entry-card .audit-entry {
+  max-inline-size: 47rem;
+}
+
+/* ---------- the drawer: everything of one entry, over the right edge ---------- */
+dialog.audit-drawer {
+  position: fixed;
+  inset-block: 0;
+  inset-inline: auto 0;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  inline-size: min(36rem, 100vw);
+  max-inline-size: none;
+  block-size: 100vh;
+  block-size: 100dvh;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-inline-start: 1px solid var(--gh-border);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+dialog.audit-drawer[open] {
+  display: flex;
+}
+
+dialog.audit-drawer::backdrop {
+  background: var(--gh-scrim);
+}
+
+.audit-drawer__head,
+.audit-drawer__foot {
+  display: flex;
+  flex: 0 0 auto;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  padding: 0.75rem 1.25rem;
+}
+
+.audit-drawer__head {
+  justify-content: space-between;
+  border-block-end: 1px solid var(--gh-border);
+}
+
+.audit-drawer__head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.audit-drawer__body {
+  flex: 1 1 auto;
+  min-block-size: 0;
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+}
+
+.audit-drawer__foot {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  border-block-start: 1px solid var(--gh-border);
+}
+
+.audit-drawer__foot [data-audit-where] {
+  margin-inline-end: auto;
+  font-size: var(--gh-fs-sm);
+}
+
+@media (max-width: 40rem) {
+  dialog.audit-drawer {
+    inline-size: 100vw;
+    border-inline-start: 0;
+  }
+}
+
+/* ---------- the filters ---------- */
+.audit-filter-hint {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--gh-fs-sm);
+  max-inline-size: none;
+}

@@ -1,0 +1,225 @@
+{
+  "version": "0.1.15",
+  "preview": false,
+  "pages": [
+    {
+      "id": "status",
+      "title": "Status",
+      "path": "status/"
+    },
+    {
+      "id": "devices",
+      "title": "Devices",
+      "path": "devices/"
+    },
+    {
+      "id": "device",
+      "title": "A device",
+      "path": "devices/ws-0111/"
+    },
+    {
+      "id": "machine-groups",
+      "title": "Machine groups",
+      "path": "groups/"
+    },
+    {
+      "id": "machine-group",
+      "title": "A machine group",
+      "path": "groups/engineering-desktops/"
+    },
+    {
+      "id": "images",
+      "title": "Images",
+      "path": "images/"
+    },
+    {
+      "id": "automation",
+      "title": "Automation",
+      "path": "automation/"
+    },
+    {
+      "id": "job",
+      "title": "A job",
+      "path": "automation/job/"
+    },
+    {
+      "id": "run",
+      "title": "A run",
+      "path": "automation/run/"
+    },
+    {
+      "id": "libraries",
+      "title": "Libraries",
+      "path": "library/"
+    },
+    {
+      "id": "library",
+      "title": "A library",
+      "path": "library/desktop-apps/"
+    },
+    {
+      "id": "app",
+      "title": "An app",
+      "path": "library/desktop-apps/app/"
+    },
+    {
+      "id": "software",
+      "title": "Software",
+      "path": "software/"
+    },
+    {
+      "id": "approvals",
+      "title": "Approvals",
+      "path": "approvals/"
+    },
+    {
+      "id": "audit",
+      "title": "Audit",
+      "path": "audit/"
+    },
+    {
+      "id": "settings",
+      "title": "Settings",
+      "path": "settings/"
+    },
+    {
+      "id": "appearance",
+      "title": "Appearance",
+      "path": "settings/appearance/"
+    }
+  ],
+  "roles": [
+    {
+      "key": "administrator",
+      "label": "Administrator",
+      "path": "",
+      "pages": [
+        "status",
+        "devices",
+        "device",
+        "machine-groups",
+        "machine-group",
+        "images",
+        "automation",
+        "job",
+        "run",
+        "libraries",
+        "library",
+        "app",
+        "software",
+        "approvals",
+        "audit",
+        "settings",
+        "appearance"
+      ],
+      "followed": 346,
+      "databaseProblem": [
+        "status",
+        "devices",
+        "device",
+        "machine-groups",
+        "machine-group",
+        "images",
+        "automation",
+        "job",
+        "run",
+        "libraries",
+        "library",
+        "app",
+        "software",
+        "approvals",
+        "audit",
+        "settings",
+        "appearance"
+      ]
+    },
+    {
+      "key": "operator",
+      "label": "Operator",
+      "path": "as/operator/",
+      "pages": [
+        "status",
+        "devices",
+        "device",
+        "machine-groups",
+        "machine-group",
+        "images",
+        "automation",
+        "job",
+        "run",
+        "libraries",
+        "library",
+        "app",
+        "software",
+        "approvals",
+        "audit",
+        "settings",
+        "appearance"
+      ],
+      "followed": 346,
+      "databaseProblem": [
+        "status",
+        "devices",
+        "device",
+        "machine-groups",
+        "machine-group",
+        "images",
+        "automation",
+        "job",
+        "run",
+        "libraries",
+        "library",
+        "app",
+        "software",
+        "approvals",
+        "audit",
+        "settings",
+        "appearance"
+      ]
+    },
+    {
+      "key": "read-only",
+      "label": "Read only",
+      "path": "as/read-only/",
+      "pages": [
+        "status",
+        "devices",
+        "device",
+        "machine-groups",
+        "machine-group",
+        "images",
+        "automation",
+        "job",
+        "run",
+        "libraries",
+        "library",
+        "app",
+        "software",
+        "approvals",
+        "audit",
+        "settings",
+        "appearance"
+      ],
+      "followed": 346,
+      "databaseProblem": [
+        "status",
+        "devices",
+        "device",
+        "machine-groups",
+        "machine-group",
+        "images",
+        "automation",
+        "job",
+        "run",
+        "libraries",
+        "library",
+        "app",
+        "software",
+        "approvals",
+        "audit",
+        "settings",
+        "appearance"
+      ]
+    }
+  ]
+}

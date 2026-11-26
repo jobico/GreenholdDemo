@@ -1,0 +1,6269 @@
+/*
+  The Manager's stylesheet (BL-007, CH-89), in design C, Dense (CH-1100). Every page is built from it and from the components in
+  Components/Layout, so a layout fault is fixed here once. Five parts, in this order:
+
+    1. Tokens and base       the elements themselves: type, links, focus, hidden text
+    2. Shell and sidebar     the grouped sidebar, the page body, the footer, the pages without a sidebar
+    3. Page layout           how a page uses the window's width (BL-416), the page head, the grids a page is made of
+    4. Components            buttons, choices, fields, status, notices, cards, facts, tables, pager, preview, detail, upload ...
+    5. Page exceptions       rules for one page only, each with the reason it cannot be a component
+    6. Motion                every transition and animation of the Manager, and the timing tokens (CH-1155)
+
+  Every colour is a --gh-* token from the theme files (Assets/themes/hold-calm.css and evergreen.css, CH-1455), which hold every
+  colour, shadow and scrim in light and dark; this file defines no colour of its own (BrandTests, ThemeContrastTests). Part 1 maps
+  the brand's older token names (brand/tokens/tokens.css) onto the theme's and holds the sizes: the density tokens (Comfortable,
+  Compact) and the content width. <html> carries data-theme-name, data-mode (system, light, dark), data-density and data-width,
+  written by the server from the person's appearance settings (CH-1485), so nothing flashes. A control is never identified by
+  --gh-border alone: a control's edge is --gh-control-border (3 : 1). New rules use logical properties (inline, block), so a
+  right-to-left language needs no second stylesheet (CH-1459).
+*/
+
+/* ==================================================================================================== 1. Tokens and base */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+/* The brand's older names, read by the rules below and by the brand's own tests, are the theme's tokens (CH-1455). The selector
+   is as specific as the brand's dark block and comes after it, so the theme wins in every mode. */
+[data-theme-name][data-mode] {
+  --gh-sidebar: var(--gh-side-bg);
+  --gh-on-sidebar: var(--gh-side-text);
+  --gh-on-sidebar-muted: var(--gh-side-muted);
+  --gh-sidebar-active: var(--gh-side-active);
+  --gh-focus-on-sidebar: var(--gh-side-focus);
+  --gh-text-muted: var(--gh-text-2);
+  --gh-greenhold: var(--gh-leaf);
+  --gh-success-bg: var(--gh-ok-bg);
+  --gh-success-text: var(--gh-ok-text);
+  --gh-success-fill: var(--gh-ok-fill);
+  --gh-running-bg: var(--gh-run-bg);
+  --gh-running-text: var(--gh-run-text);
+  --gh-running-fill: var(--gh-run-fill);
+  --gh-warning-bg: var(--gh-warn-bg);
+  --gh-warning-text: var(--gh-warn-text);
+  --gh-warning-fill: var(--gh-warn-fill);
+  --gh-failed-bg: var(--gh-fail-bg);
+  --gh-failed-text: var(--gh-fail-text);
+  --gh-failed-fill: var(--gh-fail-fill);
+}
+
+/* Sizes. Density changes only these, never a colour: Compact makes rows 28 px (Comfortable 40), controls 28 px (30), small
+   buttons 24 px (26, the WCAG 2.2 minimum target) and the gaps tighter. On a touch screen Compact keeps the Comfortable heights of
+   controls, tabs and the sidebar (finger targets); only the spacing tightens. */
+:root {
+  --gh-mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  --gh-radius-sm: 0.375rem;
+  --gh-radius: 0.5rem;
+  --gh-radius-lg: 0.75rem;
+  --gh-side-w: 15rem;
+  --gh-content-max: 100%;
+  --gh-aside-w: 23.5rem;
+  --gh-aside-gap: 1.5rem;
+  --gh-prose-max: 75ch;
+  --gh-field-max: 45rem;
+  --gh-fs: 0.8125rem;
+  --gh-fs-sm: 0.75rem;
+  --gh-lh: 1.5;
+  /* Design review DR-25: the type scale has five steps, 12, 13, 15, 18 and 24 px (small, body, a card's title, a large title, the
+     page's title). Sizes of half a pixel apart (11, 11.5, 13.5, 14) are gone: each went to the nearest step. Body text is weight 450,
+     titles 600. */
+  --gh-h1: 1.5rem;
+  --gh-h1-lh: 2rem;
+  --gh-h2: 0.9375rem;
+  --gh-top-h: 3.25rem;
+  --gh-row-h: 2.5rem;
+  --gh-th-h: 2.125rem;
+  --gh-cell-px: 0.75rem;
+  --gh-ctl-h: 1.875rem;
+  --gh-btn-px: 0.75rem;
+  --gh-btn-sm-h: 1.625rem;
+  --gh-icon-btn: 2rem;
+  --gh-seg-h: 1.625rem;
+  --gh-fact-h: 2.375rem;
+  --gh-cardhead-h: 3rem;
+  --gh-chip-h: 1.375rem;
+  --gh-pad-y: 0.875rem;
+  --gh-pad-x: 1rem;
+  --gh-gap: 0.875rem;
+  --gh-page-pad-y: 1.75rem;
+  --gh-page-pad-x: 2rem;
+  --gh-head-gap: 1.375rem;
+  --gh-nav-h: 1.875rem;
+  --gh-nav-head-h: 1.75rem;
+  --gh-nav-gap: 0.625rem;
+  --gh-tab-h: 2.25rem;
+  --gh-lbl-h: 1.1875rem;
+  --gh-msg-h: 1.125rem;
+  --gh-fld-gap: 0.3125rem;
+}
+
+[data-density="compact"] {
+  --gh-lh: 1.4;
+  --gh-h1: 1.125rem;
+  --gh-h1-lh: 1.5rem;
+  --gh-h2: 0.8125rem;
+  --gh-top-h: 2.875rem;
+  --gh-row-h: 1.75rem;
+  --gh-th-h: 1.75rem;
+  --gh-cell-px: 0.5rem;
+  --gh-ctl-h: 1.75rem;
+  --gh-btn-px: 0.625rem;
+  --gh-btn-sm-h: 1.5rem;
+  --gh-icon-btn: 1.75rem;
+  --gh-seg-h: 1.375rem;
+  --gh-fact-h: 1.75rem;
+  --gh-cardhead-h: 2.25rem;
+  --gh-chip-h: 1.25rem;
+  --gh-pad-y: 0.5rem;
+  --gh-pad-x: 0.75rem;
+  --gh-gap: 0.5rem;
+  --gh-page-pad-y: 0.875rem;
+  --gh-page-pad-x: 1.25rem;
+  --gh-head-gap: 0.75rem;
+  --gh-nav-h: 1.75rem;
+  --gh-nav-head-h: 1.5rem;
+  --gh-nav-gap: 0.375rem;
+  --gh-tab-h: 1.875rem;
+}
+
+@media (pointer: coarse) {
+  [data-density="compact"] {
+    --gh-top-h: 3.25rem;
+    --gh-ctl-h: 1.875rem;
+    --gh-btn-sm-h: 1.625rem;
+    --gh-icon-btn: 2rem;
+    --gh-seg-h: 1.625rem;
+    --gh-nav-h: 1.875rem;
+    --gh-nav-head-h: 1.75rem;
+    --gh-tab-h: 2.25rem;
+  }
+}
+
+/* Content width (CH-1455): below 1,440 px every choice is the full width. Standard stops at 1,200 px; Wide takes 80% of the room
+   beside the sidebar, never less than Standard; Full takes all of it. Paragraphs keep their own readable measure. */
+@media (min-width: 90rem) {
+  [data-width="standard"] {
+    --gh-content-max: 75rem;
+  }
+
+  [data-width="wide"] {
+    --gh-content-max: max(75rem, 80%);
+  }
+}
+
+html {
+  font-family: var(--gh-font);
+  background: var(--gh-bg);
+  color: var(--gh-text);
+  line-height: var(--gh-lh);
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-size: var(--gh-fs);
+  font-weight: 450;
+  background: var(--gh-bg);
+  color: var(--gh-text);
+}
+
+h1 {
+  font-size: var(--gh-h1);
+  font-weight: 600;
+  line-height: var(--gh-h1-lh);
+  margin: 0 0 0.5rem;
+  letter-spacing: -0.015em;
+}
+
+h2 {
+  font-size: var(--gh-h2);
+  font-weight: 600;
+  margin: 0 0 0.5rem;
+}
+
+h3 {
+  font-size: var(--gh-fs);
+  font-weight: 600;
+  margin: 0 0 0.25rem;
+}
+
+p {
+  margin: 0 0 0.5rem;
+}
+
+a {
+  color: var(--gh-primary-text);
+  text-underline-offset: 0.15em;
+}
+
+code,
+pre,
+.code {
+  font-family: var(--gh-mono);
+}
+
+.muted {
+  color: var(--gh-text-muted);
+}
+
+.lead {
+  color: var(--gh-text-muted);
+  margin-bottom: 1rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip-link {
+  position: absolute;
+  left: 0.5rem;
+  top: -4rem;
+  z-index: 10;
+  padding: 0.5rem 1rem;
+  background: var(--gh-primary);
+  color: var(--gh-on-primary);
+  border-radius: 0.375rem;
+}
+
+.skip-link:focus {
+  top: 0.5rem;
+}
+
+/* The wordmark is two images; the one for the other theme is not displayed. */
+.wordmark-dark {
+  display: none;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root[data-mode="system"] .wordmark-light {
+    display: none;
+  }
+
+  :root[data-mode="system"] .wordmark-dark {
+    display: inline-block;
+  }
+}
+
+:root[data-mode="dark"] .wordmark-light {
+  display: none;
+}
+
+:root[data-mode="dark"] .wordmark-dark {
+  display: inline-block;
+}
+
+.icon {
+  width: 1.125rem;
+  height: 1.125rem;
+  flex: none;
+}
+
+/* A name, a path or a message from BreakOpportunities.Of: it wraps wherever it must, so a long one cannot widen the page,
+   and is read as it is written, which a <wbr> after its punctuation was not (CH-217, finding 20261016-v0.1.0-42). */
+.wraps {
+  overflow-wrap: anywhere;
+}
+
+ul.plain-list,
+.plain-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.plain-list > li + li {
+  margin-top: 0.375rem;
+}
+
+/* ==================================================================================================== 2. Shell and sidebar */
+
+/* The shell (CH-1455): the sidebar on the left, the top bar, the page. The sidebar stays in view; its menu scrolls on its own. */
+.shell {
+  display: grid;
+  grid-template-columns: var(--gh-side-w) minmax(0, 1fr);
+  min-height: 100vh;
+}
+
+.sidebar {
+  position: sticky;
+  inset-block-start: 0;
+  display: flex;
+  flex-direction: column;
+  block-size: 100vh;
+  background: var(--gh-side-bg);
+  color: var(--gh-side-text);
+  box-shadow: inset -1px 0 0 var(--gh-side-line);
+}
+
+.sidebar :focus-visible {
+  outline-color: var(--gh-side-focus);
+}
+
+/* The brand: the mark drawn in the theme's colours, and the name. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  flex: none;
+  block-size: var(--gh-top-h);
+  padding-inline: 1rem 0.875rem;
+  color: var(--gh-side-text);
+  text-decoration: none;
+}
+
+.brand-mark {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  flex: none;
+}
+
+.brand-mark path {
+  fill: none;
+  stroke: var(--gh-mark-bracket);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.brand-mark rect {
+  fill: var(--gh-mark-leaf);
+}
+
+.brand-name {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  flex: 1;
+  min-block-size: 0;
+  overflow: auto;
+  padding: 0.25rem 0.625rem 0.75rem;
+  scrollbar-width: thin;
+  scrollbar-color: var(--gh-side-line) transparent;
+}
+
+/* A group of the sidebar (CH-1100, CH-1455): a heading that opens and closes it. Which are open: Settings > Appearance, Sidebar groups. */
+.nav-group {
+  margin-block-start: var(--gh-nav-gap);
+}
+
+.nav-group:first-of-type {
+  margin-block-start: 0.125rem;
+}
+
+.nav-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--gh-nav-head-h);
+  padding-inline: 0.625rem 0.375rem;
+  margin-block-end: 0.125rem;
+  border-radius: var(--gh-radius-sm);
+  color: var(--gh-side-muted);
+  cursor: pointer;
+  list-style: none;
+}
+
+.nav-group > summary::-webkit-details-marker {
+  display: none;
+}
+
+.nav-group > summary:hover {
+  background: var(--gh-side-hover);
+  color: var(--gh-side-text);
+}
+
+.nav-group > summary .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  margin-inline-start: auto;
+  transform: rotate(-90deg);
+}
+
+.nav-group[open] > summary .icon {
+  transform: none;
+}
+
+.nav-heading {
+  display: inline;
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: inherit;
+}
+
+.nav-note {
+  margin: 0 0.625rem 0.25rem;
+  font-size: var(--gh-fs-sm);
+  color: var(--gh-side-muted);
+}
+
+.nav-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: var(--gh-nav-h);
+  padding: 0.125rem 0.625rem;
+  border-radius: var(--gh-radius-sm);
+  color: var(--gh-side-text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.nav-icon {
+  inline-size: 1.125rem;
+  block-size: 1.125rem;
+  flex: none;
+  filter: var(--gh-side-icon-filter);
+}
+
+.nav-link:hover {
+  background: var(--gh-side-hover);
+}
+
+/* The current page is its weight, its ground and a bar beside it, not a colour alone. */
+.nav-link[aria-current="page"] {
+  background: var(--gh-side-active);
+  font-weight: 700;
+}
+
+.nav-link[aria-current="page"]::before {
+  content: "";
+  position: absolute;
+  inset-inline-start: -0.625rem;
+  inset-block: 0.4375rem;
+  inline-size: 3px;
+  border-start-end-radius: 3px;
+  border-end-end-radius: 3px;
+  background: var(--gh-side-indicator);
+}
+
+/* Settings mode (CH-1488): the way back, and the menu's title. */
+.nav-settings-top {
+  display: grid;
+  gap: 0.125rem;
+  padding-block: 0.125rem 0.375rem;
+  margin-block-end: 0.25rem;
+  border-block-end: 1px solid var(--gh-side-line);
+}
+
+.nav-back {
+  color: var(--gh-side-muted);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+.nav-back .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.nav-title {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 2.125rem;
+  margin: 0;
+  padding-inline: 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+.nav-title .icon {
+  color: var(--gh-side-indicator);
+}
+
+/* The body beside the sidebar: the top bar, the notices, the page and the footer. */
+.shell-body {
+  display: flex;
+  flex-direction: column;
+  min-inline-size: 0;
+}
+
+/* The top bar (CH-1455): where the page is, the Ctrl+K list, the mode, the person. */
+.topbar {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--gh-top-h);
+  padding-inline: 1.25rem;
+  border-block-end: 1px solid var(--gh-border);
+  background: var(--gh-bg);
+}
+
+.topbar-spacer {
+  flex: 1;
+}
+
+.topbar .topbar-menu {
+  display: none;
+}
+
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--gh-text-3);
+  white-space: nowrap;
+  min-inline-size: 0;
+}
+
+.crumbs li {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.crumbs li[aria-current] {
+  color: var(--gh-text);
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.icon-button {
+  display: inline-grid;
+  place-items: center;
+  inline-size: var(--gh-icon-btn);
+  block-size: var(--gh-icon-btn);
+  min-block-size: 0;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: var(--gh-radius);
+  background: transparent;
+  color: var(--gh-text-2);
+  box-shadow: none;
+}
+
+.icon-button:hover {
+  background: var(--gh-hover);
+  color: var(--gh-text);
+}
+
+.mode-form {
+  margin: 0;
+}
+
+/* The way to the Ctrl+K list: a box that looks like a search field, its key at the end. */
+.search-trigger {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: min(18.75rem, 40vw);
+  block-size: var(--gh-icon-btn);
+  padding-inline: 0.625rem 0.375rem;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface);
+  color: var(--gh-text-3);
+  text-decoration: none;
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.search-trigger:hover {
+  border-color: var(--gh-control-border);
+  color: var(--gh-text-2);
+}
+
+.search-trigger__text {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.125rem;
+  block-size: 1.125rem;
+  padding-inline: 0.25rem;
+  border: 1px solid var(--gh-border-strong);
+  border-block-end-width: 1.5px;
+  border-radius: 0.25rem;
+  background: var(--gh-surface);
+  color: var(--gh-text-2);
+  font: 600 0.65625rem/1 var(--gh-font);
+  white-space: nowrap;
+}
+
+/* The person's menu: their name, Appearance and Sign out. A details element: it opens without a script. */
+.user-menu {
+  position: relative;
+}
+
+.user-menu > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  block-size: var(--gh-icon-btn);
+  padding-inline: 0.25rem 0.5rem;
+  border-radius: var(--gh-radius);
+  color: var(--gh-text-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.user-menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.user-menu > summary:hover {
+  background: var(--gh-hover);
+  color: var(--gh-text);
+}
+
+.user-menu > summary .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.user-menu__name {
+  max-inline-size: 12rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  flex: none;
+  border-radius: 999px;
+  background: var(--gh-avatar-bg);
+  color: var(--gh-avatar-text);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+
+.user-menu__panel {
+  position: absolute;
+  inset-inline-end: 0;
+  inset-block-start: calc(100% + 0.375rem);
+  z-index: 40;
+  display: grid;
+  inline-size: 14rem;
+  padding: 0.25rem;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  background: var(--gh-overlay);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.user-menu__panel form {
+  margin: 0;
+}
+
+.user-menu__who {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0 0 0.25rem;
+  padding: 0.5rem 0.625rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+  color: var(--gh-text);
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.user-menu__item,
+button.user-menu__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  inline-size: 100%;
+  min-block-size: 2rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--gh-radius-sm);
+  background: none;
+  color: var(--gh-text-2);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+.user-menu__item:hover,
+button.user-menu__item:hover {
+  background: var(--gh-hover);
+  color: var(--gh-text);
+}
+
+.shell-notice {
+  margin: 1rem var(--gh-page-pad-x) 0;
+}
+
+.footer {
+  padding: 1rem var(--gh-page-pad-x) 1.75rem;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+/* The Ctrl+K list (CH-1487): hidden until its address is the page's (#palette, without a script) or shell.js opens it. */
+.palette-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: none;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 12vh 1rem 1rem;
+  background: var(--gh-scrim);
+}
+
+.palette-layer:target,
+.palette-layer.is-open {
+  display: flex;
+}
+
+.palette {
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  max-inline-size: 38.75rem;
+  max-block-size: min(32.5rem, 76vh);
+  overflow: hidden;
+  border: 1px solid var(--gh-border);
+  border-radius: 0.875rem;
+  background: var(--gh-overlay);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.palette-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-block-size: 3.125rem;
+  padding-inline: 0.875rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+  color: var(--gh-text-3);
+}
+
+.palette-input {
+  flex: 1;
+  min-inline-size: 0;
+  block-size: 2.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--gh-text);
+  font: inherit;
+  font-size: 0.8125rem;
+}
+
+.palette-input:focus-visible {
+  outline: none;
+}
+
+.palette-input::placeholder {
+  color: var(--gh-placeholder);
+  opacity: 1;
+}
+
+.palette-close {
+  margin-inline-start: auto;
+  font-size: var(--gh-fs-sm);
+}
+
+.palette-list {
+  flex: 1;
+  overflow: auto;
+  padding: 0.25rem 0.375rem 0.375rem;
+}
+
+.palette-group {
+  margin: 0;
+  padding: 0.625rem 0.5rem 0.25rem;
+  color: var(--gh-text-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.palette-list form {
+  margin: 0;
+}
+
+.palette-item,
+button.palette-item {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  inline-size: 100%;
+  min-block-size: 2.375rem;
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: var(--gh-radius);
+  background: none;
+  color: var(--gh-text-2);
+  font: inherit;
+  font-weight: 500;
+  text-align: start;
+  text-decoration: none;
+  box-shadow: none;
+}
+
+.palette-item:hover,
+.palette-item.is-active {
+  background: var(--gh-selected);
+  color: var(--gh-text);
+}
+
+.palette-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  padding: 0.125rem;
+  box-sizing: content-box;
+  border-radius: 0.25rem;
+  background: var(--gh-primary);
+}
+
+.palette-item__text {
+  flex: 1;
+  min-inline-size: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.palette-item__where {
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+  white-space: nowrap;
+}
+
+.palette-empty {
+  margin: 0;
+  padding: 1rem 0.625rem;
+  color: var(--gh-text-2);
+}
+
+.palette-foot {
+  display: flex;
+  gap: 0.875rem;
+  align-items: center;
+  margin: 0;
+  padding: 0.5rem 0.875rem;
+  border-block-start: 1px solid var(--gh-border-soft);
+  background: var(--gh-surface-2);
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+.palette-foot span {
+  display: inline-flex;
+  gap: 0.25rem;
+  align-items: center;
+}
+
+/* Pages without the sidebar: sign-in, access denied, error, not configured. */
+.plain {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+}
+
+.plain-column {
+  width: min(100%, 30rem);
+}
+
+.plain-card {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow);
+  padding: 2rem;
+  width: 100%;
+}
+
+.plain-card .wordmark {
+  margin-bottom: 1.5rem;
+  max-width: 100%;
+  height: auto;
+}
+
+.plain-card form + form,
+.plain-card p + form {
+  margin-top: 1rem;
+}
+
+.plain-foot {
+  display: flex;
+  justify-content: center;
+  margin-top: 1rem;
+}
+
+.problems {
+  padding-left: 1.25rem;
+  margin: 0 0 1rem;
+}
+
+/* Design review DR-17: a page that says its data could not be read says the access part too; the shell's notice for the same cause is
+   then left out. */
+.shell-body:has([data-error-state]) #access-unread {
+  display: none;
+}
+
+/* Design review DR-30: the rule builder's Update the sentence is not shown while shell.js updates the sentence itself. */
+.condition-builder button.is-automatic {
+  display: none;
+}
+
+/* Design review DR-31: Your appearance. The options of a setting stand in one row, as many columns as it has options (3 or 4), so no
+   row ends in a hole; and the Save button is not shown while shell.js saves each choice as it is made. */
+.appearance-mine .rcards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+  max-inline-size: none;
+}
+
+form.is-autosave .card-foot :is(button, .button) {
+  display: none;
+}
+
+/* Close the menu: only the narrow drawer shows it. */
+.nav-close {
+  display: none;
+}
+
+/* Narrow (design review DR-02): the sidebar is a drawer over the page, closed until the top bar's Menu opens it. Menu is a link to
+   #sidebar, so the drawer opens without a script (:target) and Close the menu, a link to #main, closes it. shell.js opens it without a
+   change of the address, moves the focus into it, keeps it there, and closes it with Esc or a press outside it. Closed, it is not
+   visible to anything: no Tab stop, nothing for a screen reader. */
+@media (max-width: 52rem) {
+  .shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sidebar {
+    position: fixed;
+    inset-block: 0;
+    inset-inline-start: 0;
+    z-index: 45;
+    inline-size: min(19rem, 86vw);
+    block-size: 100vh;
+    block-size: 100dvh;
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+
+  .sidebar:target,
+  .sidebar.is-open {
+    visibility: visible;
+    transform: none;
+    box-shadow: 0 0 0 100vmax var(--gh-scrim);
+  }
+
+  .nav-close {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    margin: 0 0.5rem 0.25rem;
+    padding: 0.375rem 0.5rem;
+    border-radius: var(--gh-radius);
+    color: var(--gh-side-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .nav-close:hover {
+    background: var(--gh-side-hover);
+  }
+
+  .topbar {
+    padding-inline: 1rem;
+  }
+
+  .topbar .topbar-menu {
+    display: inline-grid;
+  }
+
+  .crumbs,
+  .user-menu__name,
+  .search-trigger__text,
+  .search-trigger kbd {
+    display: none;
+  }
+
+  .search-trigger {
+    inline-size: auto;
+  }
+}
+
+/* ==================================================================================================== 3. Page layout */
+
+/* One rule for every page (BL-416, CH-1455): the page is as wide as the person's Content width (Standard, Wide, Full; all the same
+   below 1,440 px), centred; what keeps a line readable is the paragraph's own measure. Capture-Screens checks the width per choice. */
+main {
+  flex: 1;
+  width: 100%;
+  min-width: 0;
+  padding: var(--gh-page-pad-y) var(--gh-page-pad-x) 1rem;
+  container-type: inline-size;
+  container-name: page;
+}
+
+main:focus {
+  outline: none;
+}
+
+.page {
+  max-inline-size: var(--gh-content-max);
+  margin-inline: auto;
+}
+
+main p,
+main .notice-text,
+.more-info__body {
+  max-width: var(--gh-prose-max);
+}
+
+/* The side column (PageAside, CH-1455): when the page is at least 1,360 px wide, a page with something in its side column gets a
+   376 px column on the right, and the page grows by it so the main column keeps the chosen width. Narrower, it follows the main column. */
+.page-aside:empty {
+  display: none;
+}
+
+.page-aside {
+  display: flex;
+  flex-direction: column;
+  gap: var(--gh-gap);
+  margin-block-start: var(--gh-gap);
+  min-inline-size: 0;
+}
+
+.page-aside > * {
+  margin-block: 0;
+}
+
+@media (min-width: 106.25rem) {
+  .page:has(> .page-aside:not(:empty)) {
+    max-inline-size: min(100%, calc(var(--gh-content-max) + var(--gh-aside-w) + var(--gh-aside-gap)));
+  }
+}
+
+@container page (min-width: 85rem) {
+  .page:has(> .page-aside:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) var(--gh-aside-w);
+    column-gap: var(--gh-aside-gap);
+    align-items: start;
+  }
+
+  .page:has(> .page-aside:not(:empty)) > .page-aside {
+    margin-block-start: 0;
+  }
+}
+
+@media (max-width: 52rem) {
+  main {
+    padding: 1.125rem 1rem;
+  }
+}
+
+/* The page head (PageHeading, CH-1100): the product, the title with its menu icon (CH-528), one line under it, the page's actions. */
+.page-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin-block-end: var(--gh-head-gap);
+}
+
+.page-head__text {
+  min-width: 0;
+}
+
+.page-head .lead,
+.page-lead {
+  margin: 0.25rem 0 0;
+  max-inline-size: min(41.25rem, var(--gh-prose-max));
+  color: var(--gh-text-2);
+}
+
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.page-product {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin: 0 0 0.125rem;
+  color: var(--gh-text-muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* The way back from a page under a place: the place's name, a link (PageHeading, DetailHeader, CH-1105). */
+.page-product a {
+  color: var(--gh-text-muted);
+}
+
+.crumb-split {
+  margin: 0 0.125rem;
+}
+
+.detail-head .page-product {
+  margin-bottom: 0.125rem;
+}
+
+/* A product's mark beside its name: the accent marks identity only, never a status (brand.md). */
+.product-mark {
+  display: inline-block;
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 0.1875rem;
+  flex: none;
+  background: var(--gh-greenhold);
+}
+
+.product--library .product-mark {
+  background: var(--gh-library);
+}
+
+.product--dispatch .product-mark {
+  background: var(--gh-dispatch);
+}
+
+h1.page-heading {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+}
+
+.page-icon {
+  flex: none;
+  box-sizing: content-box;
+  width: 1.375rem;
+  height: 1.375rem;
+  padding: 0.25rem;
+  border-radius: 0.375rem;
+  background: var(--gh-primary);
+}
+
+.section-heading,
+.section-title {
+  margin: 1.5rem 0 0.5rem;
+}
+
+/* A list with its preview (ListPreview, CH-430, CH-425): one column, the list's; the preview is a drawer over it (CH-1858). */
+.list-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+.list-preview__list {
+  min-width: 0;
+}
+
+/* A preview wrapped for the live status (a part of its own) is laid out as the preview itself. */
+.list-preview__panel {
+  display: contents;
+}
+
+/* A side panel beside the page's main card (the Automation folders, CH-1077): both cards as tall as the taller (CH-1105). */
+.side-layout {
+  display: grid;
+  grid-template-columns: 17rem minmax(0, 1fr);
+  gap: 1rem;
+  align-items: stretch;
+}
+
+/* About and License (CH-529, CH-530): the main column and, on a wide window, a column of actions and links on the right. */
+.about-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(16rem, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+
+/* A column of About or License: its cards one under another, apart by the gap. */
+.about-column {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.about-column > .tiles,
+.about-column > p {
+  margin-block: 0;
+}
+
+.page-actions > form {
+  margin: 0;
+}
+
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr));
+  gap: 1rem;
+}
+
+/* The two publications side by side, wide enough for their hashes. */
+.cards--pair {
+  grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
+  margin-bottom: 1rem;
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 1rem;
+  margin-block: 1rem;
+}
+
+/* Fields side by side where they fit, one above the other where they do not; a wide field takes the whole row. */
+.field-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 1.5rem;
+}
+
+.field-grid .field--wide {
+  grid-column: 1 / -1;
+}
+
+.field-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 2rem;
+}
+
+.field-pair .field {
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.narrow-only {
+  display: none;
+}
+
+@media (max-width: 64rem) {
+  .about-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* The preview as a drawer (design review DR-03; at every width, CH-1858): the selected row's preview lies over the right edge of the
+   window, so the list keeps its whole width and the preview is where the eye is, not under 50 rows. On a narrow window it is a sheet
+   as wide as the window. It is the page's own markup, drawn by the server; Close is a link. shell.js moves the focus to its heading
+   and closes it with Esc. It was beside the list from 1,700 px (CH-1789); the Devices grid with its columns did not fit there. */
+/* How it is placed: main is a size container, so a fixed box inside it is placed against main, not the window. The sheet is therefore
+   as tall as the page, at main's right edge (the window's), and its content (preview__in) stays in view while the page scrolls. */
+.list-preview .preview {
+  position: fixed;
+  /* Under the top bar, which stays in reach (the person's menu, Go to a page). */
+  inset-block: var(--gh-top-h) 0;
+  inset-inline-end: 0;
+  z-index: 30;
+  inline-size: min(26rem, 100vw);
+  padding: 0;
+  overflow: visible;
+  border-block: 0;
+  border-inline-end: 0;
+  border-radius: 0;
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.list-preview .preview__in {
+  position: sticky;
+  inset-block-start: 0;
+  max-block-size: calc(100vh - var(--gh-top-h));
+  overflow-y: auto;
+  padding: 1rem 1.25rem;
+}
+
+@media (max-width: 40rem) {
+  .list-preview .preview {
+    inline-size: 100vw;
+    border-inline-start: 0;
+  }
+}
+
+@media (max-width: 52rem) {
+  .side-layout,
+  .cards--pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .wide-only {
+    display: none;
+  }
+
+  .narrow-only {
+    display: inline;
+  }
+}
+
+@media (max-width: 40rem) {
+  .field-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ==================================================================================================== 4. Components */
+
+/* --- buttons --- */
+
+button,
+.button {
+  font: inherit;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.25rem;
+  padding: 0.25rem 0.875rem;
+  border-radius: 0.375rem;
+  border: 2px solid var(--gh-primary);
+  background: var(--gh-primary);
+  color: var(--gh-on-primary);
+  cursor: pointer;
+  text-decoration: none;
+}
+
+/* A button a script shows when it is needed (Refresh) stays hidden until then: the display above would show it. */
+button[hidden],
+.button[hidden] {
+  display: none;
+}
+
+button.secondary,
+.button.secondary {
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  border-color: var(--gh-control-border);
+}
+
+button.danger,
+.button.danger {
+  background: var(--gh-failed-text);
+  border-color: var(--gh-failed-text);
+  color: var(--gh-failed-bg);
+}
+
+/* The button that leads to a Confirm page is outlined and comes last; the Confirm page's own button is the filled one (finding 20261026-v0.1.6-12). */
+.button.danger-outline {
+  background: transparent;
+  border-color: var(--gh-failed-text);
+  color: var(--gh-failed-text);
+}
+
+/* An action shown as its icon (New folder, New item, a folder's menu, CH-1077): square, its words for a screen reader. */
+.icon-button {
+  min-width: 2.25rem;
+  padding: 0.25rem;
+}
+
+.buttons,
+.action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: center;
+  margin-top: 0.75rem;
+}
+
+/* A form among the actions shrinks to the line it is on: the approve form in the Software preview held its 36rem table and
+   widened the page at every width (measured). */
+.buttons > form {
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* A form that is one button sits among the other actions; a form with fields (the approve form in a preview) stays a block. */
+.action-bar form,
+.preview .buttons form {
+  display: inline;
+  margin: 0;
+}
+
+.copy-button {
+  min-height: 2rem;
+  padding: 0.125rem 0.75rem;
+}
+
+/* The icon of a library's storage (StorageIcon, CH-1173): before the library's name, in the menu, the lists and the choices. */
+.storage-icon {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  margin-right: 0.5rem;
+  vertical-align: middle;
+  color: var(--gh-text-muted);
+}
+
+.storage-icon .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.nav-link .storage-icon {
+  margin-right: 0;
+  color: inherit;
+}
+
+/* --- Technical details (TechnicalRow, BL-506): labels in one column, values in the next in the monospace face, a Copy button on an id or a hash.
+       A long value is clipped to one line; the tooltip and Copy give all of it. --- */
+
+main dl.technical {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.375rem 1.5rem;
+  align-items: baseline;
+  margin: 0.5rem 0 0.75rem;
+}
+
+main dl.technical dt {
+  color: var(--gh-text-muted);
+}
+
+main dl.technical dd {
+  overflow-wrap: anywhere;
+  margin: 0;
+  min-width: 0;
+  font-size: 0.9375rem;
+}
+
+main dl.technical dd.technical__value {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+
+main dl.technical .technical__clip {
+  display: inline-block;
+  max-width: min(100%, 36ch);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+
+main dl.technical .copy-button {
+  min-height: 1.75rem;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 52rem) {
+  main dl.technical {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+
+  main dl.technical dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* --- segmented choice (Segmented, ThemeControl; BL-420): one box, a line between the choices, no outline round each --- */
+
+.segmented {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-self: flex-end;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 2px solid var(--gh-control-border);
+  border-radius: 0.5rem;
+  overflow: hidden;
+  background: var(--gh-surface);
+}
+
+.segmented button,
+.segmented a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  border: 0;
+  border-radius: 0;
+  min-height: 2rem;
+  padding: 0.125rem 0.75rem;
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.segmented button + button,
+.segmented li + li > a {
+  border-left: 2px solid var(--gh-control-border);
+}
+
+.segmented button[aria-pressed="true"],
+.segmented a[aria-current="true"] {
+  background: var(--gh-primary);
+  color: var(--gh-on-primary);
+  font-weight: 700;
+}
+
+/* The ring is drawn inside the choice, over its own ground, so it is measured against that ground: the text colour on the plain
+   ones (15 : 1), the colour on primary on the chosen one (7.7 : 1 light, 9 : 1 dark). The page-wide ring would be 1.9 : 1 against the primary green. */
+.segmented button:focus-visible,
+.segmented a:focus-visible {
+  outline: 3px solid var(--gh-text);
+  outline-offset: -5px;
+}
+
+.segmented button[aria-pressed="true"]:focus-visible,
+.segmented a[aria-current="true"]:focus-visible {
+  outline-color: var(--gh-on-primary);
+}
+
+/* A choice between pages that is a step of a form (Add an app, CH-420): on its own line, a little apart from what follows. */
+.segmented--links {
+  display: flex;
+  width: fit-content;
+  max-width: 100%;
+  margin: 0 0 1rem;
+}
+
+.segmented--links a {
+  min-height: 2.25rem;
+  padding: 0.25rem 1rem;
+}
+
+.choice-label {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+
+@media (max-width: 52rem) {
+  .segmented--links {
+    flex-direction: column;
+    width: 100%;
+  }
+
+  .segmented--links li + li > a {
+    border-left: 0;
+    border-top: 2px solid var(--gh-control-border);
+  }
+}
+
+/* --- form controls ---
+   Every text box, list and text area in the Manager, whatever form it is in (finding 20261025-v0.1.4-20, CH-421). :where() gives the
+   rule no weight, so a form's own rule (a narrower box for a number, a text area in a monospace font) wins without !important. */
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="range"], [type="color"]), select, textarea) {
+  font: inherit;
+  min-height: 2.25rem;
+  width: 100%;
+  max-width: 32rem;
+  padding: 0.125rem 0.625rem;
+  color: var(--gh-text);
+  background: var(--gh-surface);
+  border: 2px solid var(--gh-control-border);
+  border-radius: 0.375rem;
+}
+
+:where(input[type="number"]) {
+  max-width: 10rem;
+}
+
+:where(input[type="file"]) {
+  font: inherit;
+  max-width: 100%;
+  color: var(--gh-text);
+}
+
+:where(textarea) {
+  min-height: 10rem;
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+:where(input[type="checkbox"], input[type="radio"]) {
+  /* Design review DR-32: 20 px with 2 px around, so the target and its room make the 24 px of WCAG 2.5.8 (it was 18 px). */
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.125rem;
+  accent-color: var(--gh-primary);
+}
+
+:where(fieldset) {
+  border: 0;
+  margin: 0 0 1rem;
+  padding: 0;
+  min-width: 0;
+}
+
+:where(legend) {
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+  padding: 0;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"] {
+  border-color: var(--gh-failed-text);
+}
+
+.field {
+  margin-bottom: 0.75rem;
+}
+
+.field label {
+  display: block;
+  font-weight: 600;
+  font-size: 0.8125rem;
+  margin-bottom: var(--gh-fld-gap);
+}
+
+.field .muted {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+}
+
+.field-grid :where(input, select),
+.field--wide :where(input, select) {
+  max-width: none;
+}
+
+/* CH-699: the text at a field whose value cannot be in the install command. */
+.field-error {
+  margin: 0.25rem 0 0;
+  font-weight: 600;
+  color: var(--gh-failed-text);
+}
+
+.field-error[hidden] {
+  display: none;
+}
+
+.choice {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  margin-bottom: 0.5rem;
+}
+
+.choice input {
+  margin-top: 0.2rem;
+  flex: none;
+}
+
+/* A search box with its button on the same line, the box as wide as the card. */
+.search-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-start;
+}
+
+.search-row input {
+  flex: 1 1 16rem;
+  max-width: none;
+}
+
+/* --- filter bar: fields side by side, their labels above, the buttons on the fields' line --- */
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-end;
+  margin: 0;
+}
+
+.filters .field {
+  margin-bottom: 0;
+  flex: 0 1 12rem;
+  min-width: 0;
+}
+
+.filters input,
+.filters select {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* --- status (StatusBadge): its words, its icon and its colour, never the colour alone --- */
+
+.badge,
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.badge .icon,
+.status .icon {
+  width: 1.125rem;
+  height: 1.125rem;
+}
+
+.badge--ok,
+.status--ok {
+  color: var(--gh-success-text);
+}
+
+.badge--info,
+.status--info {
+  color: var(--gh-running-text);
+}
+
+.badge--warning,
+.status--warning {
+  color: var(--gh-warning-text);
+}
+
+.badge--failed,
+.status--failed {
+  color: var(--gh-failed-text);
+}
+
+.badge--neutral {
+  color: var(--gh-text-muted);
+}
+
+/* BL-422: in a list of rows that each start with a status, the statuses are one column as wide as the widest of them, so the
+   name after each starts at one place. The list is a grid; each row and its summary take the list's columns (subgrid). */
+.chip-rows {
+  display: grid;
+  grid-template-columns: max-content max-content minmax(0, 1fr) auto;
+  column-gap: 1rem;
+}
+
+/* A row that opens says so by an arrow at its end (CH-1171): right when closed, down when open. As a grid, its summary has lost the
+   browser's own marker. */
+.chip-rows > li > details > summary::after {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: 0 0.375rem;
+  border-right: 2px solid var(--gh-control-border);
+  border-bottom: 2px solid var(--gh-control-border);
+  transform: rotate(-45deg);
+}
+
+.chip-rows > li > details[open] > summary::after {
+  transform: rotate(45deg);
+}
+
+/* The opened row's content spans the whole row; in the max-content status column it widened every row (BL-1033, CH-1968). */
+.chip-rows > li > details::details-content {
+  grid-column: 1 / -1;
+}
+
+/* Narrow: the status, then the name with its fact under it. */
+@media (max-width: 40rem) {
+  .chip-rows {
+    grid-template-columns: max-content minmax(0, 1fr) auto;
+  }
+
+  .chip-rows .fine-fact {
+    grid-column: 2;
+  }
+
+  .chip-rows > li > details > summary::after {
+    grid-column: 3;
+    grid-row: 1;
+  }
+}
+
+.chip-rows > li,
+.chip-rows > li > details,
+.chip-rows > li > details > summary,
+.chip-rows > li > .chip-row {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: subgrid;
+}
+
+.chip-rows > li > details > :not(summary) {
+  grid-column: 1 / -1;
+}
+
+/* --- notices: one line or two, in a pair of the status colours, with an icon --- */
+
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 0.75rem;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.75rem;
+}
+
+/* A notice's words wrap inside it; a long hash must not widen the page. */
+.notice > div,
+.notice > .notice-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.notice .icon {
+  margin-top: 0.125rem;
+}
+
+.notice h2 {
+  font-size: 0.9375rem;
+  margin: 0 0 0.125rem;
+}
+
+.notice p:last-child {
+  margin-bottom: 0;
+}
+
+.notice a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.notice--warning {
+  background: var(--gh-warning-bg);
+  color: var(--gh-warning-text);
+}
+
+.notice--failed {
+  background: var(--gh-failed-bg);
+  color: var(--gh-failed-text);
+}
+
+.notice--ok {
+  background: var(--gh-success-bg);
+  color: var(--gh-success-text);
+}
+
+.notice--info {
+  background: var(--gh-running-bg);
+  color: var(--gh-running-text);
+}
+
+/* --- needs you (NeedsYouBox, the Status page's list, CH-430): a row in the warning or failed pair, the fix on its right --- */
+
+.needs-you {
+  margin-bottom: 1rem;
+}
+
+.needs-list {
+  display: grid;
+  gap: 0.375rem;
+  margin: 0 0 1rem;
+}
+
+.needs-item,
+.needs-box {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 0.25rem 0.75rem;
+  border-radius: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.needs-box {
+  margin: 0 0 0.375rem;
+}
+
+.needs-item > .icon,
+.needs-box > .icon {
+  margin-top: 0.125rem;
+}
+
+.needs-text {
+  flex: 1 1 14rem;
+  min-width: 0;
+}
+
+.needs-item h2,
+.needs-item h3,
+.needs-box h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.9375rem;
+  margin: 0;
+}
+
+.needs-item p,
+.needs-box p {
+  margin: 0.125rem 0 0;
+}
+
+.needs-item a:not(.button),
+.needs-box a:not(.button) {
+  color: inherit;
+  font-weight: 700;
+}
+
+/* The fix: its button, and a short line under it when the fix is done elsewhere (Greenhold Admin). It may wrap, never widen the page. */
+.needs-fix {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.25rem;
+  flex: 0 1 auto;
+  min-width: 0;
+  align-self: center;
+}
+
+.needs-fix p {
+  max-width: 32ch;
+  font-size: 0.8125rem;
+}
+
+.needs-item--warning {
+  background: var(--gh-warning-bg);
+  color: var(--gh-warning-text);
+}
+
+.needs-item--failed {
+  background: var(--gh-failed-bg);
+  color: var(--gh-failed-text);
+}
+
+.needs-none {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 600;
+}
+
+/* Every line that opens and closes starts with an arrow (CH-1171, BL-505): right when closed, down when open. The browser's own marker is
+   replaced by the same arrow everywhere. Not for a menu, a pop-up or a button that opens a form; the sidebar groups, the Status rows and
+   the folder tree draw their own arrow, in the same two directions. */
+details:not(.menu, .pop, .nav-group, .user-menu, .forms-toggle--static, .chip-rows details) > summary:not(.button) {
+  list-style: none;
+}
+
+details:not(.menu, .pop, .nav-group, .user-menu, .forms-toggle--static, .chip-rows details) > summary:not(.button)::-webkit-details-marker {
+  display: none;
+}
+
+details:not(.menu, .pop, .nav-group, .user-menu, .forms-toggle--static, .chip-rows details) > summary:not(.button)::before {
+  content: "";
+  display: inline-block;
+  flex: none;
+  box-sizing: border-box;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-right: 0.625rem;
+  border-right: 2px solid var(--gh-control-border);
+  border-bottom: 2px solid var(--gh-control-border);
+  transform: rotate(-45deg);
+}
+
+details[open]:not(.menu, .pop, .nav-group, .user-menu, .forms-toggle--static, .chip-rows details) > summary:not(.button)::before {
+  transform: rotate(45deg);
+}
+
+/* The button that opens the two forms of the License page has the same arrow. */
+.forms-toggle > summary.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  list-style: none;
+  cursor: pointer;
+}
+
+.forms-toggle > summary.button::-webkit-details-marker {
+  display: none;
+}
+
+.forms-toggle > summary.button::before {
+  content: "";
+  width: 0.5rem;
+  height: 0.5rem;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(-45deg);
+}
+
+.forms-toggle[open] > summary.button::before {
+  transform: rotate(45deg);
+}
+
+.forms-toggle--static > summary.button {
+  display: none;
+}
+
+.forms-toggle[open]:not(.forms-toggle--static) > summary {
+  margin-bottom: 1rem;
+}
+
+.needs-steps summary,
+details.why summary,
+details.row > summary {
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.needs-steps p,
+details.why p {
+  margin: 0.375rem 0 0;
+}
+
+/* --- card, facts --- */
+
+.card {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  min-width: 0;
+}
+
+.card.flush,
+.list-card {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* Cards, card grids and notices one under another in a page's flow are 1rem apart; inside a grid the gap does it. */
+.page-main > .card + .card,
+.page-main > .card + section,
+.page-main > section + .card,
+.page-main > .cards + .card,
+.page-main > .cards + section,
+.page-main > .card + .cards,
+.page-main > .notice + .card {
+  margin-top: 1rem;
+}
+
+.card p {
+  overflow-wrap: anywhere;
+}
+
+.card-title {
+  font-size: 0.8125rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--gh-text-muted);
+  margin: 0 0 0.5rem;
+}
+
+.facts,
+.card dl {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0.125rem 1rem;
+  margin: 0 0 0.75rem;
+}
+
+.facts dt,
+.card dt {
+  color: var(--gh-text-muted);
+}
+
+.facts dd,
+.card dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* A status in a fact's value (Settings > Security, Its expiry; BL-504): the status on the first line, its sentence under it, both at the
+   value column's left edge. */
+.fact-status {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.125rem;
+}
+
+.card dl + p {
+  margin-top: 0.75rem;
+}
+
+.card dl.stacked {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+
+.card dl.stacked dd {
+  margin-bottom: 0.5rem;
+}
+
+/* The preview panel beside a list is not a card; its stacked lists look the same as in a card (BL-804). */
+.preview dl.stacked {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+  margin: 0 0 0.75rem;
+}
+
+.preview dl.stacked dt {
+  color: var(--gh-text-muted);
+}
+
+.preview dl.stacked dd {
+  margin: 0 0 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 52rem) {
+  .facts,
+  .card dl {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .facts dd,
+  .card dd {
+    margin-bottom: 0.5rem;
+  }
+}
+
+/* --- table (TableRegion): it scrolls sideways in its own region on a narrow window, never squeezing a column (BL-412) --- */
+
+/* The region is never wider than what holds it, and it is the box its table's hidden words are placed in: without position, a
+   visually hidden span inside a table escaped the region's scroll and widened the page (the library app pages at 390 wide,
+   measured by Capture-Screens). */
+.table-wrap {
+  position: relative;
+  overflow-x: auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.table-wrap:focus-visible {
+  outline-offset: -3px;
+}
+
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.table-wrap > table {
+  min-width: 36rem;
+}
+
+/* Tables of one form on one page start their columns in the same place (BL-870): the settings that are set outside the Manager have a
+   setting and a value, and take a third and two thirds, whatever their text. */
+.list-table.two-columns {
+  table-layout: fixed;
+}
+
+.list-table.two-columns > thead > tr > :first-child {
+  inline-size: 34%;
+}
+
+/* A table in the 21rem preview panel (an app's install profiles) fits the panel; its cells wrap. */
+.preview .table-wrap > table,
+.preview .table-wrap td,
+.preview .table-wrap th[scope="row"] {
+  min-width: 0;
+}
+
+.preview .table-wrap th,
+.preview .table-wrap td {
+  padding-inline: 0.5rem;
+}
+
+/* In the panel a long term wraps rather than squeeze its value to a few letters a line. */
+.preview .facts {
+  grid-template-columns: minmax(0, 45%) minmax(0, 1fr);
+}
+
+th,
+td {
+  text-align: left;
+  padding: 0.375rem 1rem;
+  border-top: 1px solid var(--gh-border);
+  vertical-align: middle;
+  height: 2.5rem;
+}
+
+.table-wrap td {
+  min-width: 6rem;
+}
+
+td:first-child {
+  overflow-wrap: anywhere;
+}
+
+thead th {
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--gh-text-muted);
+  height: 2rem;
+}
+
+/* A row's heading cell reads as text: its name, and a line under it. */
+th[scope="row"] {
+  font-weight: 400;
+  min-width: 12rem;
+}
+
+th[scope="row"] > a {
+  font-weight: 700;
+}
+
+tbody tr:hover > * {
+  background: var(--gh-bg);
+}
+
+tr.is-selected > * {
+  background: var(--gh-bg);
+}
+
+tr.is-selected > :first-child {
+  box-shadow: inset 3px 0 0 var(--gh-primary);
+}
+
+caption {
+  caption-side: top;
+  text-align: left;
+  padding: 0.5rem 1rem;
+  color: var(--gh-text-muted);
+  font-size: 0.8125rem;
+}
+
+table td p,
+table th p {
+  margin: 0.125rem 0 0;
+}
+
+/* A cell that reads as one line (a time and who): it does not wrap at a desktop width (CH-1105). */
+td.one-line {
+  white-space: nowrap;
+}
+
+td.num {
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A row of a list that needs you: words beside the name, so the meaning is not the colour alone. */
+.row-flag {
+  display: block;
+  margin-top: 0.125rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gh-warning-text);
+}
+
+/* A library that cannot be opened says why in its row (CH-453): the one thing to read before opening the panel. */
+.row-problem {
+  display: block;
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--gh-failed-text);
+  overflow-wrap: anywhere;
+}
+
+/* Sortable column headers (SortHeader, CH-525): the header is a link; the arrow shows the order and is drawn, not read aloud. */
+th a.sort-link {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  /* Design review DR-32: the link is as tall as the header cell (it was 17 px, under the 24 px of WCAG 2.5.8). */
+  min-block-size: var(--gh-th-h, 2.125rem);
+}
+
+th a.sort-link:hover,
+th a.sort-link:focus-visible {
+  text-decoration: underline;
+}
+
+.sort-arrow {
+  display: inline-block;
+  width: 0;
+  height: 0;
+  border-left: 0.3rem solid transparent;
+  border-right: 0.3rem solid transparent;
+}
+
+.sort-arrow--up {
+  border-bottom: 0.4rem solid currentColor;
+}
+
+.sort-arrow--down {
+  border-top: 0.4rem solid currentColor;
+}
+
+/* --- list card (ListPreview): a toolbar with the list's name and its filters, the table, the pager --- */
+
+.list-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.75rem;
+  align-items: flex-end;
+  padding: 0.75rem 1rem;
+}
+
+.list-toolbar > h2 {
+  margin: 0 auto 0 0;
+  align-self: center;
+}
+
+.list-toolbar__main {
+  margin-left: auto;
+}
+
+/* A list with several filters: they take their own line under the list's name, each field sharing the width. */
+.list-toolbar > form.filters {
+  flex: 1 1 100%;
+}
+
+.list-toolbar > form.filters .field {
+  flex: 1 1 10rem;
+  max-width: 16rem;
+}
+
+/* Updated hh:mm:ss and Refresh, on one quiet line above the table (the live status, CH-455). */
+.live-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  padding: 0 1rem 0.5rem;
+}
+
+/* Outside a list card (a detail page) the live bar has no card padding to line up with. */
+.live-bar.detail-live {
+  padding: 0 0 0.75rem;
+}
+
+.live-bar .live-updated {
+  padding: 0;
+}
+
+.live-bar .live-refresh {
+  margin: 0;
+  min-height: 1.875rem;
+  padding: 0 0.625rem;
+  font-size: 0.8125rem;
+}
+
+.list-toolbar__title {
+  margin-right: auto;
+  align-self: center;
+  min-width: 0;
+}
+
+.list-toolbar__title h2 {
+  margin: 0;
+}
+
+/* A row's name with the icon of its kind before it (the automation items, CH-858). */
+.item-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+
+.list-note {
+  margin: 0;
+  padding: 0 1rem 0.5rem;
+}
+
+/* A note under a list's table, apart from its last row. */
+.table-wrap + .list-note {
+  padding-top: 0.5rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+/* The note's line spans the card; its text stays at the width of prose (BL-1040): main p stops at --gh-prose-max, so the box is not
+   limited, and the padding on the right keeps the text to that width on a wide card. */
+main p.list-note {
+  max-width: none;
+  padding-inline-end: max(1rem, calc(100% - var(--gh-prose-max)));
+}
+
+/* Agent policy rows (Settings, Gateway and protection): the note about the example value stands on its own line under the command, and an
+   installer property is one word that is never broken inside. */
+.policy-example-note {
+  display: block;
+  margin-top: 0.25rem;
+}
+
+.policy-property {
+  overflow-wrap: normal;
+  white-space: nowrap;
+}
+
+/* A parameter name in a command is not broken after its hyphen; the Copy button stands under the command, not against its last word.
+   [hidden] stays hidden until the script shows the button. */
+.parameter-name {
+  white-space: nowrap;
+}
+
+.policy-copy:not([hidden]) {
+  display: block;
+  margin-top: 0.375rem;
+}
+
+/* A table in a padded card runs to the card's edges, so its cells are not inset twice. */
+.card:not(.flush, .list-card) > .table-wrap {
+  margin-inline: -1.25rem;
+}
+
+.list-empty {
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+.live-updated {
+  font-size: 0.8125rem;
+  min-height: 1.25rem;
+  margin: 0;
+  padding: 0 1rem;
+}
+
+.live-refresh {
+  margin: 0 1rem 0.5rem;
+}
+
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  padding: 0.625rem 1rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+/* Design review DR-21. The filters in use as chips: each a link that takes its filter away. */
+.filter-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+  margin: 0;
+  padding: 0 var(--gh-pad-x) 0.625rem;
+}
+
+.filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: 1.5rem;
+  padding: 0 0.5rem;
+  border: 1px solid var(--gh-border-strong);
+  border-radius: 999px;
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.filter-chip:hover {
+  background: var(--gh-hover);
+}
+
+.filter-chip .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+/* Paging above and under a list, with the rows on a page. */
+.paging {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 1rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+.paging--above {
+  border-top: 0;
+  border-bottom: 1px solid var(--gh-border);
+}
+
+.paging > .pager {
+  flex: 1 1 auto;
+  border-top: 0;
+}
+
+.page-size {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+.page-size a[aria-current="true"] {
+  color: var(--gh-text);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+/* A long list's column heads stay in view under the top bar while its rows scroll, on a window wide enough that the table needs no
+   sideways scroll of its own (a scrolling region would hold the head inside it). */
+@media (min-width: 64rem) {
+  .list-card .table-wrap:has(> table.devices) {
+    overflow: visible;
+  }
+
+  table.devices thead th {
+    position: sticky;
+    inset-block-start: var(--gh-top-h);
+    z-index: 2;
+  }
+}
+
+.pager__where {
+  margin: 0 auto 0 0;
+  color: var(--gh-text-muted);
+}
+
+.empty-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+/* --- preview panel (PreviewPanel, CH-425): the selected row's facts and actions beside the list --- */
+
+.preview {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  overflow-wrap: anywhere;
+  position: sticky;
+  top: 1rem;
+}
+
+.preview-head {
+  display: flex;
+  gap: 0.5rem 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.preview-head h2 {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.preview-close {
+  min-height: 2rem;
+  flex: none;
+}
+
+.preview-close .icon {
+  width: 1rem;
+  height: 1rem;
+}
+
+.preview__in > .badge {
+  margin-bottom: 0.5rem;
+}
+
+.preview-needs {
+  margin: 0.5rem 0 0.75rem;
+}
+
+.preview-warnings h3 {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.preview-warnings ul {
+  margin: 0 0 0.75rem;
+  padding-left: 1.25rem;
+}
+
+/* --- detail (DetailHeader, DetailSection, CH-430, CH-452): the name and its status, key facts, the actions; sections that open --- */
+
+.detail-head {
+  margin-bottom: 1rem;
+}
+
+.detail-title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+}
+
+.detail-title h1 {
+  margin: 0;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-facts {
+  color: var(--gh-text-muted);
+  margin: 0.375rem 0 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-section {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.detail-section > summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 1.25rem;
+  cursor: pointer;
+  border-radius: 0.5rem;
+}
+
+.detail-section > summary h2 {
+  display: inline;
+  margin: 0;
+}
+
+.detail-summary {
+  color: var(--gh-text-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.detail-body {
+  padding: 0 1.25rem 1rem;
+  overflow-wrap: anywhere;
+}
+
+/* --- rows that open (the Status page's What works, a library's packages and results) --- */
+
+.open-rows > li,
+.fine-list > li,
+.packages > li,
+.results > li {
+  border-top: 1px solid var(--gh-border);
+}
+
+.open-rows > li:first-child,
+.fine-list > li:first-child {
+  border-top: 0;
+}
+
+.fine-list summary:hover {
+  background: var(--gh-bg);
+}
+
+.fine-list summary,
+.packages summary {
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+}
+
+.packages summary {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.fine-name,
+.package-name {
+  font-weight: 700;
+}
+
+/* A part of a page that an in-place load replaces alone (page.js, CH-1887) and that has no box of its own. */
+.region-contents {
+  display: contents;
+}
+
+/* A list row's Preview link (RowPreview, CH-1886): after the name, small, in the text's own muted colour; the row opens it too. */
+.row-preview {
+  margin-inline-start: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.list-table tbody tr:has([data-preview-open]) {
+  cursor: pointer;
+}
+
+/* The Greenhold mark after the name of an app that Greenhold requires (CH-1888): the brand's brackets and leaf in the product colours. */
+.required-mark {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-start: 0.375rem;
+}
+
+.required-mark .icon {
+  stroke: var(--gh-mark-bracket);
+}
+
+.required-mark .icon rect {
+  fill: var(--gh-mark-leaf);
+  stroke: none;
+}
+
+.fine-fact {
+  color: var(--gh-text-muted);
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.fine-body,
+.package-body,
+.result {
+  padding: 0 1rem 0.75rem;
+  overflow-wrap: anywhere;
+}
+
+.result-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1rem;
+  padding-top: 0.75rem;
+}
+
+.package-body h3 {
+  margin: 0.75rem 0 0.25rem;
+}
+
+.versions li + li,
+.diff li + li {
+  margin-top: 0.25rem;
+}
+
+details.checks {
+  margin: 0 0 0.75rem;
+}
+
+details.checks summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+details.checks p {
+  margin: 0.375rem 0 0;
+}
+
+/* More info (MoreInfo, CH-524): a short line, the explanation behind it. */
+.more-info {
+  margin-top: 0.25rem;
+}
+
+.more-info > summary {
+  cursor: pointer;
+  font-size: 0.8125rem;
+}
+
+.more-info__body {
+  margin-top: 0.25rem;
+}
+
+/* --- tabs between the pages of one thing (a library's pages) --- */
+
+.tabs ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.25rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+  border-bottom: 1px solid var(--gh-border);
+}
+
+.tabs a {
+  display: inline-block;
+  padding: 0.375rem 0;
+  color: var(--gh-text);
+  text-decoration: none;
+  border-bottom: 3px solid transparent;
+}
+
+.tabs a:hover {
+  text-decoration: underline;
+}
+
+/* The current page is its weight and a bar under it, not a colour alone. */
+.tabs a[aria-current="page"] {
+  font-weight: 700;
+  border-bottom-color: var(--gh-primary-text);
+}
+
+/* --- code, commands, output --- */
+
+.code,
+.command code,
+.diff {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* A command wraps where it must instead of scrolling: no scroll box a keyboard cannot reach, no page wider than the screen. */
+.command {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-control-border);
+  border-radius: 0.375rem;
+  padding: 0.625rem 0.875rem;
+  margin: 0 0 1rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.diff {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: 0.375rem;
+  margin: 0 0 1rem;
+  padding: 0.625rem 0.875rem 0.625rem 2.5rem;
+}
+
+/* A name a confirm page asks to type, with Copy beside it (CH-427). */
+.name-to-type {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--gh-text);
+}
+
+/* --- file upload (FileUpload, CH-426): the file field lies over the whole box, invisible, so a click, the keyboard and a
+       dropped file reach it; the box shows its focus. upload.js shows the file's name and size, and Remove. --- */
+
+.upload-box {
+  position: relative;
+  max-width: 32rem;
+  padding: 1rem;
+  border: 2px dashed var(--gh-control-border);
+  border-radius: 0.5rem;
+  background: var(--gh-surface);
+  text-align: center;
+}
+
+.upload-box input[type="file"] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.upload-box:focus-within {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: 2px;
+}
+
+.upload--over .upload-box {
+  border-color: var(--gh-primary);
+  background: var(--gh-running-bg);
+}
+
+.upload-prompt,
+.upload-chosen {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.upload-choose {
+  margin-left: 0.25rem;
+  pointer-events: none;
+}
+
+.upload-name {
+  font-weight: 700;
+}
+
+.upload-actions {
+  display: none;
+  margin: 0.5rem 0 0;
+}
+
+.upload--chosen .upload-prompt {
+  display: none;
+}
+
+.upload--chosen .upload-actions {
+  display: block;
+}
+
+/* --- run summary (a job's page, CH-458): the counts, then one bar in four colours by meaning. Each part's width is a class in
+       steps of 5%, since the content security policy refuses style attributes. The words carry the counts; the bar only shows them. --- */
+
+.run-summary {
+  margin: 0 0 1rem;
+}
+
+.run-counts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 1.25rem;
+  margin: 0 0 0.5rem;
+}
+
+.run-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* On Status a count is a link to the runs of that result (CH-1104): its number large, its word the body size, underlined on hover. */
+a.run-count {
+  font-size: 0.9375rem;
+  text-decoration: none;
+}
+
+a.run-count:hover .run-count__number,
+a.run-count:focus-visible .run-count__number {
+  text-decoration: underline;
+}
+
+.run-count__number {
+  font-size: 1.5rem;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+/* A list's toolbar inside a padded card (Status's runs card): the card gives the side inset already. */
+.card:not(.flush, .list-card) > .list-toolbar {
+  padding: 1rem 0 0.5rem;
+}
+
+.list-toolbar > h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+}
+
+.run-bar {
+  display: flex;
+  height: 0.625rem;
+  border-radius: 0.3125rem;
+  overflow: hidden;
+  background: var(--gh-border);
+  max-width: 40rem;
+}
+
+.run-bar > span {
+  display: block;
+  height: 100%;
+}
+
+.run-bar__done {
+  background: var(--gh-success-fill);
+}
+
+.run-bar__failed {
+  background: var(--gh-failed-fill);
+}
+
+.run-bar__running {
+  background: var(--gh-running-text);
+}
+
+.run-bar__waiting {
+  background: var(--gh-text-muted);
+}
+
+.w-0 { width: 0%; }
+.w-5 { width: 5%; }
+.w-10 { width: 10%; }
+.w-15 { width: 15%; }
+.w-20 { width: 20%; }
+.w-25 { width: 25%; }
+.w-30 { width: 30%; }
+.w-35 { width: 35%; }
+.w-40 { width: 40%; }
+.w-45 { width: 45%; }
+.w-50 { width: 50%; }
+.w-55 { width: 55%; }
+.w-60 { width: 60%; }
+.w-65 { width: 65%; }
+.w-70 { width: 70%; }
+.w-75 { width: 75%; }
+.w-80 { width: 80%; }
+.w-85 { width: 85%; }
+.w-90 { width: 90%; }
+.w-95 { width: 95%; }
+.w-100 { width: 100%; }
+
+/* Where a mark sits on a bar (the license's renewal reminder, CH-529), in the same 5% steps, for the same reason. */
+.at-0 { left: 0%; }
+.at-5 { left: 5%; }
+.at-10 { left: 10%; }
+.at-15 { left: 15%; }
+.at-20 { left: 20%; }
+.at-25 { left: 25%; }
+.at-30 { left: 30%; }
+.at-35 { left: 35%; }
+.at-40 { left: 40%; }
+.at-45 { left: 45%; }
+.at-50 { left: 50%; }
+.at-55 { left: 55%; }
+.at-60 { left: 60%; }
+.at-65 { left: 65%; }
+.at-70 { left: 70%; }
+.at-75 { left: 75%; }
+.at-80 { left: 80%; }
+.at-85 { left: 85%; }
+.at-90 { left: 90%; }
+.at-95 { left: 95%; }
+.at-100 { left: 100%; }
+
+.run-output {
+  max-height: 24rem;
+  overflow: auto;
+  white-space: pre-wrap;
+}
+
+.output-error {
+  font-weight: 700;
+}
+
+/* --- time bar (the license, CH-529, CH-1166): the time passed is dark, the time left is green, yellow from 90 days before the end and
+       red from 30 days before it; labels for Today and the renewal reminder, and the dates at the ends --- */
+
+.time-bar-block {
+  margin-block: 0.5rem;
+}
+
+.time-bar {
+  position: relative;
+  height: 0.75rem;
+  border-radius: 0.375rem;
+  background: var(--gh-success-fill);
+  margin-block: 0.25rem;
+}
+
+.time-bar--soon {
+  background: var(--gh-warning-fill);
+}
+
+.time-bar--close {
+  background: var(--gh-failed-fill);
+}
+
+.time-bar__fill {
+  height: 100%;
+  border-radius: 0.375rem;
+  background: var(--gh-text);
+}
+
+.time-bar__mark {
+  position: absolute;
+  top: -0.25rem;
+  width: 3px;
+  height: 1.25rem;
+  background: var(--gh-text);
+  outline: 1px solid var(--gh-surface);
+}
+
+.time-bar-labels {
+  position: relative;
+  height: 1.25rem;
+  font-size: 0.8125rem;
+}
+
+.time-bar-label {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+  font-weight: 600;
+}
+
+.time-bar-label--start {
+  transform: none;
+}
+
+.time-bar-label--end {
+  transform: translateX(-100%);
+}
+
+.time-bar-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  font-size: 0.8125rem;
+  color: var(--gh-text-muted);
+}
+
+/* --- wizard steps (New job, CH-459): where the wizard is, each answered step a link back to it; the current one marked in words
+       for a screen reader (aria-current="step") and by weight and colour on the screen --- */
+
+.wizard-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 1.5rem;
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.wizard-steps li {
+  color: var(--gh-text-muted);
+}
+
+.wizard-steps li.is-current {
+  color: var(--gh-text);
+  font-weight: 700;
+}
+
+.wizard-steps .step-number,
+.step-card .step-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 0.8125rem;
+  margin-right: 0.25rem;
+}
+
+.wizard-steps li.is-current .step-number {
+  background: var(--gh-primary);
+  border-color: var(--gh-primary);
+  color: var(--gh-on-primary);
+}
+
+.wizard-buttons {
+  align-items: center;
+}
+
+.time-check {
+  min-height: 1.25rem;
+  margin: 0.25rem 0 0;
+}
+
+.time-zone {
+  margin-top: -0.5rem;
+  font-size: 0.8125rem;
+}
+
+/* --- tiles (About, CH-530) --- */
+
+.tile {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: 0.5rem;
+  padding: 1rem;
+}
+
+.tile h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0;
+}
+
+/* --- side panel (a tree beside a page's main card) --- */
+
+.side-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1rem;
+  border-bottom: 1px solid var(--gh-border);
+}
+
+.side-head h2 {
+  margin: 0;
+}
+
+.side-body {
+  padding: 0.5rem 0.5rem 0.75rem;
+}
+
+/* --- tree (Tree, CH-1105, CH-1077): a folder structure, not a column of buttons. Each level is indented under its parent's
+       chevron, with a thin guide line down from the parent and a short one across to each child; the current node is a quiet
+       highlight on its row. --- */
+
+.tree,
+.tree-group {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.tree-group {
+  position: relative;
+  margin-left: 0.9375rem;
+  padding-left: 0.625rem;
+  border-left: 1px solid var(--gh-border);
+}
+
+.tree-item {
+  position: relative;
+}
+
+.tree-group > .tree-item::before {
+  content: "";
+  position: absolute;
+  left: -0.625rem;
+  top: 1rem;
+  width: 0.5rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+/* A closed branch hides its children; without the script every branch is open. */
+.tree-item[data-open="false"] > .tree-group {
+  display: none;
+}
+
+.tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.125rem;
+  min-height: 2rem;
+  border-radius: 0.25rem;
+}
+
+.tree-row:hover {
+  background: var(--gh-bg);
+}
+
+.tree-item.is-current > .tree-row {
+  background: var(--gh-bg);
+}
+
+.tree-toggle,
+.tree-spacer {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  color: var(--gh-text-muted);
+}
+
+.tree-toggle {
+  cursor: pointer;
+  border-radius: 0.25rem;
+}
+
+.tree-toggle .icon {
+  width: 0.875rem;
+  height: 0.875rem;
+  transform: rotate(-90deg);
+}
+
+.tree-item[data-open="true"] > .tree-row .tree-toggle .icon {
+  transform: none;
+}
+
+.tree-link {
+  display: flex;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  min-height: 1.75rem;
+  padding: 0.125rem 0.25rem;
+  border-radius: 0.25rem;
+  color: var(--gh-text);
+  text-decoration: none;
+}
+
+.tree-link:hover .tree-label {
+  text-decoration: underline;
+}
+
+.tree-label {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.tree-item.is-current > .tree-row .tree-link {
+  font-weight: 700;
+}
+
+.tree-icon {
+  display: inline-flex;
+  flex: none;
+  color: var(--gh-text-muted);
+}
+
+/* An open folder (the current one, or a branch that shows its children) has the open icon; the others the closed one. */
+.tree-icon--open {
+  display: none;
+}
+
+.tree-item.is-current > .tree-row .tree-icon--open,
+.tree-item[data-open="true"] > .tree-row .tree-icon--open {
+  display: inline-flex;
+}
+
+.tree-item.is-current > .tree-row .tree-icon--closed,
+.tree-item[data-open="true"] > .tree-row .tree-icon--closed {
+  display: none;
+}
+
+/* The menu button shows on the row a pointer or the keyboard is on, and on the current row; it is always there for touch. */
+.tree-row > .menu > summary {
+  opacity: 0;
+}
+
+.tree-row:hover > .menu > summary,
+.tree-row:focus-within > .menu > summary,
+.tree-item.is-current > .tree-row > .menu > summary,
+.tree-row > .menu[open] > summary {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .tree-row > .menu > summary {
+    opacity: 1;
+  }
+}
+
+/* A node's menu (CH-1077): a button that opens a short list of actions. It opens by a click, Enter or Space, by a right click on
+   the node and by the menu key (tree.js); without a script it still opens by its button. */
+.menu {
+  position: relative;
+  flex: none;
+}
+
+.menu > summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.375rem;
+  color: var(--gh-text-muted);
+  cursor: pointer;
+}
+
+.menu > summary::-webkit-details-marker {
+  display: none;
+}
+
+.menu > summary:hover,
+.menu[open] > summary {
+  background: var(--gh-surface);
+  color: var(--gh-text);
+}
+
+.menu-list {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  min-width: 13rem;
+  margin: 0.25rem 0 0;
+  padding: 0.25rem;
+  list-style: none;
+  background: var(--gh-surface);
+  border: 2px solid var(--gh-control-border);
+  border-radius: 0.5rem;
+}
+
+.menu-list a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.375rem;
+  color: var(--gh-text);
+  text-decoration: none;
+}
+
+.menu-list a:hover {
+  background: var(--gh-bg);
+}
+
+.menu-list li + li.menu-split {
+  margin-top: 0.25rem;
+  padding-top: 0.25rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+/* A form that opens from an icon (New item, New folder): it drops below its button, over the list. */
+.pop {
+  position: relative;
+}
+
+.pop > summary {
+  list-style: none;
+}
+
+.pop > summary::-webkit-details-marker {
+  display: none;
+}
+
+.pop-body {
+  position: absolute;
+  right: 0;
+  top: 100%;
+  z-index: 5;
+  width: min(22rem, calc(100vw - 2rem));
+  margin-top: 0.25rem;
+  padding: 0.75rem 1rem;
+  background: var(--gh-surface);
+  border: 2px solid var(--gh-control-border);
+  border-radius: 0.5rem;
+}
+
+.pop-body h3 {
+  margin-bottom: 0.5rem;
+}
+
+.pop-body .buttons {
+  margin-top: 0.25rem;
+}
+
+.folder-path {
+  margin: 0;
+  font-size: 0.8125rem;
+}
+
+/* --- a radio or check box with its words, inside a field: the words read as an answer, not as the field's label --- */
+
+.field label.choice {
+  display: flex;
+  font-weight: 400;
+  font-size: inherit;
+}
+
+/* --- a button that reads as a link (a row's Remove in the condition builder) --- */
+
+button.link-button {
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gh-primary-text);
+  font-weight: 400;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+/* --- a row of chip-rows that does not open (the tasks on a device of a run) --- */
+
+.chip-rows > li > .chip-row {
+  align-items: baseline;
+  padding: 0.5rem 1rem;
+}
+
+.chip-rows > li + li {
+  border-top: 1px solid var(--gh-border);
+}
+
+.chip-rows .fine-fact p {
+  margin: 0.125rem 0 0;
+}
+
+/* --- steps of a workflow (the editor, a workflow's run): one card each, numbered; the chosen one marked by a bar --- */
+
+.step-list {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.step-list > li + li {
+  margin-top: 0;
+}
+
+.step-card {
+  padding: 0.75rem 1rem;
+}
+
+.step-card p {
+  margin: 0.25rem 0 0;
+}
+
+.step-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  font-weight: 700;
+}
+
+.step-card.is-selected {
+  border-color: var(--gh-primary);
+  box-shadow: inset 3px 0 0 var(--gh-primary);
+}
+
+.step-sentence .badge,
+.step-card .badge {
+  margin-left: 0.25rem;
+  vertical-align: middle;
+}
+
+/* A question before something that cannot be undone (Delete the draft): the danger colour on its edge, its words say it too. */
+.card.confirm {
+  border-color: var(--gh-failed-text);
+  margin-bottom: 1rem;
+}
+
+/* --- condition builder (ConditionBuilder: a job's condition, a saved condition, a machine group's rule) --- */
+
+.condition-builder {
+  border: 1px solid var(--gh-border);
+  border-radius: 0.375rem;
+  padding: 0.75rem 1rem;
+  margin: 0 0 1rem;
+}
+
+.condition-builder > legend {
+  padding: 0 0.25rem;
+}
+
+.condition-match {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.condition-match label {
+  font-weight: 600;
+  font-size: 0.8125rem;
+}
+
+.condition-match select {
+  width: auto;
+}
+
+.condition-rows {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.condition-rows > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.25rem 0.75rem;
+  padding: 0.5rem 0;
+  border-top: 1px solid var(--gh-border);
+}
+
+.condition-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.25rem 0.75rem;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.condition-row .field {
+  flex: 1 1 11rem;
+  min-width: 0;
+  margin-bottom: 0;
+}
+
+/* A registry key, a group or an output has two or three boxes: each is a field of the row. */
+.condition-args {
+  display: contents;
+}
+
+.condition-row > .field-error {
+  flex-basis: 100%;
+}
+
+/* A group inside a group reads as indented under its parent, with the tree's guide line. */
+.condition-group .condition-group {
+  flex: 1 1 100%;
+  margin-left: 0.5rem;
+  padding-left: 0.75rem;
+  border-left: 2px solid var(--gh-border);
+}
+
+.condition-add {
+  margin-top: 0.5rem;
+}
+
+.condition-sentence {
+  margin: 0.75rem 0 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--gh-bg);
+  border-radius: 0.375rem;
+}
+
+.condition-sentence .sentence {
+  margin: 0;
+  font-weight: 600;
+}
+
+.condition-label {
+  margin: 0.125rem 0 0;
+  font-size: 0.8125rem;
+}
+
+/* --- the new design's look of the shared parts (CH-1455): one block, after the older rules it refines --- */
+
+/* Buttons: a control height from the density, a steady width (a minimum, never a fixed one), the primary fill with white words. */
+button,
+.button {
+  min-height: var(--gh-ctl-h);
+  padding: 0 var(--gh-btn-px);
+  border: 1px solid transparent;
+  border-radius: var(--gh-radius);
+  background: var(--gh-primary);
+  color: var(--gh-on-primary);
+  box-shadow: var(--gh-btn-inset), var(--gh-shadow-sm);
+  white-space: nowrap;
+}
+
+button:hover,
+.button:hover {
+  background: var(--gh-primary-hover);
+}
+
+button.secondary,
+.button.secondary {
+  border-color: var(--gh-border-strong);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+button.secondary:hover,
+.button.secondary:hover {
+  border-color: var(--gh-control-border);
+  background: var(--gh-hover);
+}
+
+button.danger,
+.button.danger {
+  border-color: transparent;
+  background: var(--gh-fail-fill);
+  color: var(--gh-on-primary);
+}
+
+.button.danger-outline {
+  border-color: var(--gh-border-strong);
+  background: var(--gh-surface);
+  color: var(--gh-fail-text);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.button.danger-outline:hover {
+  background: var(--gh-fail-bg);
+}
+
+button.icon-button,
+.icon-button {
+  min-height: 0;
+  min-width: 0;
+  border-color: transparent;
+  background: transparent;
+  color: var(--gh-text-2);
+  box-shadow: none;
+}
+
+button.icon-button:hover,
+.icon-button:hover {
+  background: var(--gh-hover);
+  color: var(--gh-text);
+}
+
+/* A steady button (SteadyButton): the label and the busy mark share one cell of a grid, so the button is as wide as its label while it works.
+   The mark stands still: the only loop in the Manager is the placeholder shimmer (CH-1155). */
+button.steady {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 7rem;
+}
+
+.steady > .steady__label,
+.steady > .steady__busy {
+  grid-area: 1 / 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.steady__busy,
+.steady.is-busy > .steady__label {
+  visibility: hidden;
+}
+
+.steady.is-busy > .steady__busy {
+  visibility: visible;
+}
+
+.steady.is-busy {
+  cursor: progress;
+}
+
+.spinner {
+  display: inline-block;
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+  border: 2px solid currentColor;
+  border-inline-end-color: transparent;
+  border-radius: 999px;
+}
+
+/* Fields: the control's edge is 3 : 1 on the card and the canvas; a placeholder is lighter than typed text and still 4.5 : 1 (DR-18). */
+input:where(:not([type="radio"], [type="checkbox"], [type="file"], [type="hidden"])),
+select,
+textarea {
+  min-block-size: var(--gh-ctl-h);
+  border: 1px solid var(--gh-control-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface);
+  color: var(--gh-text);
+}
+
+:where(input, textarea)::placeholder {
+  color: var(--gh-placeholder);
+  opacity: 1;
+}
+
+:where(input, select, textarea):focus-visible {
+  outline: 2px solid var(--gh-focus);
+  outline-offset: 1px;
+}
+
+input[type="radio"],
+input[type="checkbox"] {
+  accent-color: var(--gh-primary);
+}
+
+/* A field (Field) and a row of fields (FormRow): label, control, hint, and the message when there is one. Design review DR-07: the
+   message line takes no room while it is empty, so every form has the one distance between its fields (0.75rem, as .field). In a row
+   the fields stand side by side and their controls line up. */
+.fld {
+  display: grid;
+  row-gap: var(--gh-fld-gap);
+  align-content: start;
+  min-inline-size: 0;
+  max-inline-size: var(--gh-field-max);
+  margin-block-end: 0.75rem;
+}
+
+.fld-msg[hidden],
+.form-row__msg[hidden] {
+  display: none;
+}
+
+.fld > label {
+  font-weight: 700;
+  line-height: var(--gh-lbl-h);
+}
+
+.fld > :where(input, select, textarea) {
+  inline-size: 100%;
+}
+
+.fld-hint {
+  margin: 0;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+.fld-msg {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-block-size: var(--gh-msg-h);
+  margin: 0;
+  color: var(--gh-fail-text);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+.fld-msg .icon {
+  inline-size: 0.875rem;
+  block-size: 0.875rem;
+}
+
+.fld--invalid > :where(input, select, textarea) {
+  border-color: var(--gh-fail-fill);
+}
+
+.form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: start;
+  gap: 0 var(--gh-pad-x);
+}
+
+.form-row > .fld {
+  flex: 1 1 12.5rem;
+}
+
+.form-row > .fld > label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A button in a row sits on the controls' line: under the label line and its gap. */
+.form-row > :is(button, .button) {
+  margin-block-start: calc(var(--gh-lbl-h) + var(--gh-fld-gap));
+}
+
+.form-row__msg {
+  flex-basis: 100%;
+  min-block-size: var(--gh-msg-h);
+  margin: 0;
+  color: var(--gh-fail-text);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+/* A choice of one value (ChoiceGroup): every value a card with its words and what it does; the chosen one is its edge, its ground and
+   its checked button, not a colour alone. */
+.choice-group {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+
+.choice-group + .choice-group {
+  margin-block-start: 1.25rem;
+}
+
+.choice-group > legend {
+  margin-block-end: 0.125rem;
+  font-weight: 700;
+}
+
+.choice-group__hint {
+  margin: 0 0 0.5rem;
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+.rcards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 12.5rem), 1fr));
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+.rcard {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: 0.125rem;
+  /* Room for the 20 px button of DR-32 and a gap before the label. */
+  padding: 0.625rem 0.75rem 0.625rem 2.5rem;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface);
+}
+
+.rcard:hover {
+  border-color: var(--gh-control-border);
+}
+
+.rcard:has(input:checked) {
+  border-color: var(--gh-primary-text);
+  background: var(--gh-selected);
+  box-shadow: inset 0 0 0 1px var(--gh-primary-text);
+}
+
+.rcard > input {
+  position: absolute;
+  inset-inline-start: 0.75rem;
+  inset-block-start: 0.75rem;
+  margin: 0;
+}
+
+.rcard__label {
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rcard__label::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+
+.rcard__desc {
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+/* A theme's own colours, for the Appearance page's choice: a small page drawn with that theme's tokens (data-theme-name on the box). */
+.swatch-pair {
+  display: flex;
+  gap: 0.375rem;
+  margin-block-start: 0.375rem;
+}
+
+.swatch {
+  display: grid;
+  grid-template-columns: 0.75rem 1fr;
+  inline-size: 4.5rem;
+  block-size: 2.75rem;
+  overflow: hidden;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-sm);
+  background: var(--gh-bg);
+}
+
+.swatch__side {
+  background: var(--gh-side-bg);
+}
+
+.swatch__page {
+  display: grid;
+  align-content: center;
+  gap: 0.25rem;
+  padding: 0.375rem;
+}
+
+.swatch__card {
+  block-size: 0.5rem;
+  border-radius: 0.125rem;
+  background: var(--gh-card-header-bg);
+}
+
+.swatch__button {
+  inline-size: 1.25rem;
+  block-size: 0.5rem;
+  border-radius: 0.125rem;
+  background: var(--gh-primary);
+}
+
+/* A card with a title bar (Card): the bar has its own tint, so a new table or section clearly starts; the column headers are neutral. */
+.card.card--titled {
+  padding: 0;
+  overflow: hidden;
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  min-block-size: var(--gh-cardhead-h);
+  padding: calc(var(--gh-pad-y) - 0.25rem) var(--gh-pad-x);
+  border-block-end: 1px solid var(--gh-card-header-border);
+  background: var(--gh-card-header-bg);
+  color: var(--gh-card-header-fg);
+}
+
+/* An icon in a card's title stands apart from the words (design review DR-13: the run page's warning icon touched its title). */
+.card-head h2 > .icon {
+  margin-inline-end: 0.375rem;
+  vertical-align: -0.125em;
+}
+
+.card-head h2 {
+  margin: 0;
+  color: var(--gh-card-header-fg);
+  font-size: var(--gh-h2);
+}
+
+.card-meta {
+  color: var(--gh-card-header-muted);
+  font-size: var(--gh-fs-sm);
+}
+
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+
+.card-body {
+  padding: var(--gh-pad-y) var(--gh-pad-x);
+}
+
+.card--flush > .card-body {
+  padding: 0;
+}
+
+.card-foot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
+  margin-block-start: var(--gh-pad-y);
+  padding-block-start: var(--gh-pad-y);
+  border-block-start: 1px solid var(--gh-border-soft);
+}
+
+.card-foot p {
+  margin: 0;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+/* Every card and list card has the design's edge, corners and shadow; a list's own title bar has the card's tint. */
+.card {
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.list-card > .list-toolbar {
+  padding: calc(var(--gh-pad-y) - 0.25rem) var(--gh-pad-x);
+  background: var(--gh-card-header-bg);
+  color: var(--gh-card-header-fg);
+  border-block-end: 1px solid var(--gh-card-header-border);
+}
+
+.list-card > .list-toolbar h2 {
+  color: var(--gh-card-header-fg);
+}
+
+.list-card > .list-toolbar .muted,
+.list-card > .list-toolbar label {
+  color: var(--gh-card-header-muted);
+}
+
+/* Tables: a neutral header row, rows as high as the density says, a quiet line between them. */
+.list-table th[scope="col"],
+.list-table thead th {
+  block-size: var(--gh-th-h);
+  padding-block: 0;
+  padding-inline: var(--gh-cell-px);
+  background: var(--gh-surface-2);
+  color: var(--gh-text-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-align: start;
+}
+
+.list-table tbody :is(td, th) {
+  block-size: var(--gh-row-h);
+  padding-block: 0.125rem;
+  padding-inline: var(--gh-cell-px);
+  border-block-start: 1px solid var(--gh-border-soft);
+}
+
+.list-table tbody tr:hover {
+  background: var(--gh-hover);
+}
+
+.list-table tbody tr.is-selected {
+  background: var(--gh-selected);
+}
+
+/* Status (StatusBadge): a chip with its words, its icon and its colour pair. */
+.badge {
+  block-size: var(--gh-chip-h);
+  padding-inline: 0.375rem 0.5rem;
+  border-radius: 999px;
+  background: var(--gh-off-bg);
+  color: var(--gh-off-text);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+  gap: 0.3125rem;
+}
+
+.badge .icon {
+  inline-size: 0.75rem;
+  block-size: 0.75rem;
+}
+
+.badge--ok {
+  background: var(--gh-ok-bg);
+  color: var(--gh-ok-text);
+}
+
+/* Design review DR-11: in a table a status that is the normal one (Connected, Signed, Current, None) is plain quiet words, so the
+   rows that need attention are the ones with a pill. Outside tables (a page's header, a card's title) every status keeps its pill. */
+tbody .badge--ok {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--gh-text-3);
+  font-weight: 500;
+}
+
+tbody .badge--ok > .icon {
+  display: none;
+}
+
+.badge--info {
+  background: var(--gh-run-bg);
+  color: var(--gh-run-text);
+}
+
+.badge--warning {
+  background: var(--gh-warn-bg);
+  color: var(--gh-warn-text);
+}
+
+.badge--failed {
+  background: var(--gh-fail-bg);
+  color: var(--gh-fail-text);
+}
+
+.badge--neutral {
+  background: var(--gh-off-bg);
+  color: var(--gh-off-text);
+}
+
+/* Notices (Notice): the icon in the pair's colour, the words in the text colour, so a long notice reads as text. */
+.notice {
+  gap: 0.25rem 0.625rem;
+  padding: 0.625rem 0.75rem;
+  border-radius: var(--gh-radius);
+}
+
+.notice-title {
+  margin: 0 0 0.125rem;
+  font-weight: 700;
+}
+
+.notice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-block-start: 0.5rem;
+}
+
+/* Facts (FactsList): a term column as wide as its longest word, values that wrap a long id instead of widening the page. */
+.facts {
+  grid-template-columns: minmax(7.75rem, min-content) minmax(0, 1fr);
+  gap: 0;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  overflow: hidden;
+}
+
+.facts dt,
+.facts dd {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--gh-fact-h);
+  margin: 0;
+  padding: 0.375rem 0.75rem;
+  border-block-start: 1px solid var(--gh-border-soft);
+}
+
+.facts dt {
+  color: var(--gh-text-3);
+  background: var(--gh-surface-2);
+}
+
+.facts dd {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  min-inline-size: 0;
+}
+
+.facts dt:first-of-type,
+.facts dt:first-of-type + dd {
+  border-block-start: 0;
+}
+
+/* An empty list (EmptyState): an icon, one sentence and the main action, centred in its card. */
+.empty-state {
+  display: grid;
+  justify-items: center;
+  gap: 0.5rem;
+  padding: 3rem 1rem;
+  color: var(--gh-text-2);
+  text-align: center;
+}
+
+.empty-state__icon {
+  display: grid;
+  place-items: center;
+  inline-size: 2.5rem;
+  block-size: 2.5rem;
+  border: 1px solid var(--gh-border);
+  border-radius: 0.625rem;
+  background: var(--gh-surface-2);
+  color: var(--gh-text-3);
+}
+
+.empty-state__title {
+  margin: 0;
+  color: var(--gh-text);
+  font-size: 0.8125rem;
+  font-weight: 700;
+}
+
+.empty-state__text p {
+  margin: 0;
+}
+
+/* The loading placeholder (LoadingState, BL-763, CH-1702): grey bars in the form of the page that comes, as the design demo draws them. The
+   page is the person's width; the bars' widths vary from row to row so they read as text, not as a grid. */
+.loading-state {
+  display: grid;
+  gap: var(--gh-gap);
+}
+
+.loading-head {
+  display: grid;
+  gap: 0.625rem;
+  margin-block-end: calc(var(--gh-head-gap) - var(--gh-gap));
+}
+
+.loading-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.loading-box {
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-sm);
+  overflow: hidden;
+}
+
+.loading-box--form {
+  display: grid;
+  gap: 1.125rem;
+  max-inline-size: 40rem;
+  padding: var(--gh-pad-y) var(--gh-pad-x);
+}
+
+.loading-box--tile {
+  display: grid;
+  align-content: start;
+  gap: 0.625rem;
+  block-size: 7.375rem;
+  padding: 1rem;
+}
+
+.loading-box--tall {
+  block-size: 18.75rem;
+}
+
+.loading-tiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--gh-gap);
+}
+
+.loading-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+  gap: var(--gh-gap);
+}
+
+.loading-field {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.loading-row {
+  display: grid;
+  gap: 1rem;
+  align-items: center;
+  block-size: var(--gh-row-h);
+  padding-inline: var(--gh-pad-x);
+  border-block-start: 1px solid var(--gh-border-soft);
+}
+
+.loading-row:first-child {
+  border-block-start: 0;
+}
+
+.loading-row--table {
+  grid-template-columns: 1.5rem 2fr 1fr 1.4fr 1fr 5rem;
+}
+
+.loading-row--pair {
+  grid-template-columns: 1fr 2fr;
+  block-size: 3rem;
+}
+
+.loading-row--needs {
+  grid-template-columns: 1.875rem 1fr 6.25rem;
+  block-size: 3.25rem;
+}
+
+.loading-cell {
+  display: block;
+  block-size: 0.625rem;
+  border-radius: 0.3125rem;
+  background: var(--gh-skel);
+}
+
+.loading-row--table:nth-child(3n + 1) .loading-cell:nth-child(2) { inline-size: 75%; }
+.loading-row--table:nth-child(3n + 2) .loading-cell:nth-child(2) { inline-size: 55%; }
+.loading-row--table:nth-child(3n) .loading-cell:nth-child(2) { inline-size: 88%; }
+.loading-row--table .loading-cell:nth-child(3) { inline-size: 70%; }
+.loading-row--table:nth-child(2n) .loading-cell:nth-child(4) { inline-size: 45%; }
+.loading-row--table:nth-child(2n + 1) .loading-cell:nth-child(4) { inline-size: 80%; }
+.loading-row--table .loading-cell:nth-child(5) { inline-size: 60%; }
+.loading-row--pair .loading-cell:first-child { inline-size: 70%; }
+.loading-row--pair .loading-cell:last-child { inline-size: 45%; }
+.loading-cell--dot { inline-size: 0.5rem; block-size: 0.5rem; border-radius: 999px; }
+.loading-cell--title { inline-size: 10rem; block-size: 1.25rem; }
+.loading-cell--lead { inline-size: min(22rem, 70%); }
+.loading-cell--back { inline-size: 4.5rem; }
+.loading-cell--label { inline-size: 8rem; }
+.loading-cell--control { inline-size: 15rem; max-inline-size: 100%; block-size: var(--gh-ctl-h); border-radius: var(--gh-radius); }
+.loading-cell--wide { inline-size: 19rem; }
+.loading-field .loading-cell--control { inline-size: auto; }
+.loading-cell--button { inline-size: 8rem; }
+.loading-cell--square { inline-size: 1.875rem; block-size: 1.875rem; border-radius: var(--gh-radius); }
+.loading-cell--number { inline-size: 40%; block-size: 1.5rem; }
+.loading-cell--chart { block-size: 1.875rem; margin-block-start: 0.375rem; }
+
+@media (max-width: 47.99rem) {
+  .loading-pair {
+    grid-template-columns: 1fr;
+  }
+
+  .loading-row--table {
+    grid-template-columns: 1.5rem 2fr 1fr;
+  }
+
+  .loading-row--table .loading-cell:nth-child(n + 4) {
+    display: none;
+  }
+}
+
+/* A name (Name): never translated; it reads as the text around it. */
+.name {
+  overflow-wrap: anywhere;
+}
+
+/* A label in a title bar or beside a heading: Set by an administrator. */
+.tag {
+  display: inline-flex;
+  align-items: center;
+  block-size: 1.25rem;
+  padding-inline: 0.4375rem;
+  border-radius: 0.3125rem;
+  background: var(--gh-surface-3);
+  color: var(--gh-text-2);
+  font-size: 0.75rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* In the side column a list of rows with a status (What works) has the narrow layout: the status, then the name with its fact under it. */
+.page-aside .chip-rows {
+  grid-template-columns: max-content minmax(0, 1fr) auto;
+  column-gap: 0.75rem;
+}
+
+.page-aside .chip-rows .fine-fact {
+  grid-column: 2;
+}
+
+.page-aside .chip-rows > li > details > summary::after {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+/* A stack of cards with the page's gap between them. */
+.stack {
+  display: grid;
+  /* One column that may be narrower than its widest child: a wide table scrolls in its region and does not widen the page. */
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gh-gap);
+}
+
+/* --- the design demo, part for part (BL-871, CH-1675) ---
+   The parts below take the demo's sizes, edges and depth (docs/design/manager-and-design-demo.md, S4 to S23). They come last in
+   this part, so they hold over the older rules above them for the same parts. Colours stay tokens; sizes stay the density's. */
+
+/* S4. Buttons: 30 px (the density's control height), 1 px edge, 8 px corners, a faint shadow; the primary a light line inside. The
+   edge is there in every state, transparent where it does not show, so no state changes the size (finding 20261108-v0.1.12-12). */
+button,
+.button {
+  min-height: var(--gh-ctl-h);
+  padding: 0 var(--gh-btn-px);
+  border: 1px solid transparent;
+  border-radius: var(--gh-radius);
+  background: var(--gh-primary);
+  color: var(--gh-on-primary);
+  box-shadow: var(--gh-btn-inset), var(--gh-shadow-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  line-height: 1.2;
+}
+
+button:hover,
+.button:hover {
+  background: var(--gh-primary-hover);
+}
+
+button.secondary,
+.button.secondary {
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  border-color: var(--gh-border-strong);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+button.secondary:hover,
+.button.secondary:hover {
+  background: var(--gh-hover);
+  border-color: var(--gh-control-border);
+}
+
+button.danger,
+.button.danger {
+  background: var(--gh-surface);
+  color: var(--gh-fail-text);
+  border-color: var(--gh-border-strong);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+button.danger:hover,
+.button.danger:hover,
+.button.danger-outline:hover {
+  background: var(--gh-fail-bg);
+  border-color: transparent;
+}
+
+.button.danger-outline {
+  border-width: 1px;
+  box-shadow: var(--gh-shadow-sm);
+}
+
+/* A button inside a sentence or a cell reads as a link: no box at all (the condition builder's Remove, a tree's menu entries). */
+button.link-button,
+.icon-button,
+.user-menu__item,
+.nav-group > summary,
+.segmented button,
+.palette button {
+  box-shadow: none;
+}
+
+.icon-button {
+  border-width: 1px;
+}
+
+.icon-button.secondary,
+summary.button.secondary.icon-button {
+  border-color: var(--gh-border-strong);
+  background: var(--gh-surface);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+/* S5. Text boxes and lists: 30 px, 1 px edge in the control colour, 8 px corners, a soft ring on focus; a list draws its own arrow. */
+:where(input:not([type="checkbox"], [type="radio"], [type="hidden"], [type="file"], [type="submit"], [type="button"], [type="reset"], [type="image"], [type="range"], [type="color"]), select, textarea) {
+  min-height: var(--gh-ctl-h);
+  padding: 0 0.625rem;
+  border: 1px solid var(--gh-control-border);
+  border-radius: var(--gh-radius);
+  background-color: var(--gh-surface);
+}
+
+:where(textarea) {
+  min-height: 10rem;
+  padding: 0.375rem 0.625rem;
+}
+
+:where(input, select, textarea)::placeholder {
+  color: var(--gh-placeholder);
+  opacity: 1;
+}
+
+:where(input:not([type="checkbox"], [type="radio"]), select, textarea):focus {
+  border-color: var(--gh-focus);
+  box-shadow: 0 0 0 3px var(--gh-primary-soft);
+}
+
+:where(select) {
+  appearance: none;
+  padding-inline-end: 1.875rem;
+  background-image: linear-gradient(45deg, transparent 50%, var(--gh-text-2) 50%), linear-gradient(135deg, var(--gh-text-2) 50%, transparent 50%);
+  background-position: calc(100% - 0.9375rem) 50%, calc(100% - 0.625rem) 50%;
+  background-size: 0.3125rem 0.3125rem, 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+}
+
+:where(select[multiple]) {
+  background-image: none;
+  padding-inline-end: 0.625rem;
+}
+
+input[aria-invalid="true"],
+textarea[aria-invalid="true"],
+select[aria-invalid="true"] {
+  border-color: var(--gh-fail-fill);
+}
+
+.field label {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.field .muted,
+.field-hint {
+  font-size: var(--gh-fs-sm);
+}
+
+/* S6. A segmented choice: a soft tray, the chosen one a raised pill; a count beside a choice is muted. */
+.segmented {
+  gap: 2px;
+  padding: 2px;
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface-3);
+  overflow: visible;
+}
+
+.segmented button,
+.segmented a {
+  min-height: var(--gh-seg-h);
+  padding: 0 0.625rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: var(--gh-text-2);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.segmented button:hover,
+.segmented a:hover {
+  color: var(--gh-text);
+  background: transparent;
+}
+
+.segmented button + button,
+.segmented li + li > a {
+  border-left: 0;
+}
+
+.segmented button[aria-pressed="true"],
+.segmented a[aria-current="true"],
+.segmented a[aria-current="page"] {
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  font-weight: 700;
+  box-shadow: var(--gh-shadow-sm), 0 0 0 1px var(--gh-border);
+}
+
+/* The focus ring inside a choice is the text colour on every choice now: the chosen one is the surface, no longer the primary green, so
+   the ring in the colour on primary would vanish on it (Capture-Screens measured 1 : 1). */
+.segmented button[aria-pressed="true"]:focus-visible,
+.segmented a[aria-current="true"]:focus-visible,
+.segmented a[aria-current="page"]:focus-visible {
+  outline: 2px solid var(--gh-text);
+  outline-offset: -4px;
+}
+
+.segmented .count,
+.segmented .segment-count {
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+/* S7. Cards: 12 px corners, a faint shadow, the density's padding. Nothing inside a card is cut off at its edge (BL-867): the title bar
+   takes the card's corners instead of the card hiding what goes over them. */
+.card {
+  padding: var(--gh-pad-y) var(--gh-pad-x);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.card.flush,
+.list-card,
+.card.card--titled {
+  padding: 0;
+  overflow: visible;
+}
+
+.card > :first-child:is(.card-head, .list-toolbar, .side-head) {
+  border-start-start-radius: calc(var(--gh-radius-lg) - 1px);
+  border-start-end-radius: calc(var(--gh-radius-lg) - 1px);
+}
+
+.card > :last-child:is(.table-wrap, .card-body, .pager, .card-foot, .list-foot) {
+  border-end-start-radius: calc(var(--gh-radius-lg) - 1px);
+  border-end-end-radius: calc(var(--gh-radius-lg) - 1px);
+}
+
+.card .table-wrap {
+  overflow-y: clip;
+}
+
+/* S8 and S9. Tables: the head in sentence case, small, bold and muted on surface-2; rows as high as the density says, each cell one line
+   where it fits; a name reads in the text colour and shows it is a link when pointed at. */
+thead th,
+.list-table thead th,
+.list-table th[scope="col"] {
+  height: var(--gh-th-h);
+  block-size: var(--gh-th-h);
+  padding-block: 0;
+  padding-inline: var(--gh-cell-px);
+  background: var(--gh-surface-2);
+  color: var(--gh-text-3);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  white-space: nowrap;
+  border-block-end: 1px solid var(--gh-border);
+}
+
+th,
+td {
+  padding-inline: var(--gh-cell-px);
+}
+
+tbody :is(td, th) {
+  height: var(--gh-row-h);
+  padding-block: 0.25rem;
+  border-top-color: var(--gh-border-soft);
+}
+
+tbody tr:hover > * {
+  background: var(--gh-hover);
+}
+
+th[scope="row"] {
+  min-width: 10rem;
+}
+
+th[scope="row"] > a,
+td > a:first-child:not(.button),
+th[scope="row"] .name > a,
+.list-table tbody > tr > :first-child a:not(.button) {
+  /* Design review DR-05: a name that opens something has the link colour, so it reads as a link before it is pointed at. */
+  color: var(--gh-primary-text);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+th[scope="row"] > a:hover,
+td > a:first-child:not(.button):hover,
+.list-table tbody > tr > :first-child a:not(.button):hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* S23. The line under a cell's first line: small and muted, as in the demo ("as the devices last reported"). */
+table td p,
+table th p,
+td .muted,
+th[scope="row"] .muted {
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+  font-weight: 500;
+}
+
+/* S10. The count of a table: small and muted. */
+caption,
+.list-count {
+  padding: 0.5rem var(--gh-cell-px);
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+}
+
+/* S11. Notices: the icon and the title in the pair's colour, the words in the text colour, 8 px corners. */
+.notice {
+  border-radius: var(--gh-radius);
+  padding: 0.625rem 0.75rem;
+}
+
+.notice > .notice-text,
+.notice > div {
+  color: var(--gh-text);
+}
+
+.notice :is(h2, .notice-title, strong:first-child) {
+  color: inherit;
+}
+
+.notice--warning :is(h2, .notice-title) {
+  color: var(--gh-warn-text);
+}
+
+.notice--failed :is(h2, .notice-title) {
+  color: var(--gh-fail-text);
+}
+
+.notice--ok :is(h2, .notice-title) {
+  color: var(--gh-ok-text);
+}
+
+.notice--info :is(h2, .notice-title) {
+  color: var(--gh-run-text);
+}
+
+.notice h2 {
+  font-size: inherit;
+  font-weight: 700;
+}
+
+.notice a {
+  color: var(--gh-primary-text);
+}
+
+/* S13. A status outside a table is the same pill as in one. */
+.status:not(.run-count) {
+  block-size: var(--gh-chip-h);
+  padding-inline: 0.375rem 0.5rem;
+  border-radius: 999px;
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+  gap: 0.3125rem;
+}
+
+.status:not(.run-count) .icon {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+
+.status--ok:not(.run-count) {
+  background: var(--gh-ok-bg);
+}
+
+.status--info:not(.run-count) {
+  background: var(--gh-run-bg);
+}
+
+.status--warning:not(.run-count) {
+  background: var(--gh-warn-bg);
+}
+
+.status--failed:not(.run-count) {
+  background: var(--gh-fail-bg);
+}
+
+/* S14. The top bar's places: the parent muted, a chevron between. */
+.crumbs ol {
+  color: var(--gh-text-3);
+}
+
+.crumb-sep {
+  display: inline-block;
+  inline-size: 0.875rem;
+  overflow: hidden;
+  color: transparent;
+  position: relative;
+}
+
+.crumb-sep::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-start: 0.1875rem;
+  inline-size: 0.375rem;
+  block-size: 0.375rem;
+  border-block-start: 1.5px solid var(--gh-text-3);
+  border-inline-end: 1.5px solid var(--gh-text-3);
+  transform: translateY(-50%) rotate(45deg);
+}
+
+.avatar {
+  inline-size: 1.625rem;
+  block-size: 1.625rem;
+  font-size: 0.75rem;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+}
+
+/* S16. Sidebar icons 16 px. */
+.nav-icon {
+  inline-size: 1rem;
+  block-size: 1rem;
+  opacity: 0.82;
+}
+
+.nav-link[aria-current="page"] .nav-icon {
+  opacity: 1;
+}
+
+/* A count at the end of a menu item, as the demo's beside Approvals (the place for BL-861, CH-1671 B): a small pill. */
+.nav-link .count {
+  display: grid;
+  place-items: center;
+  min-inline-size: 1.25rem;
+  block-size: 1.125rem;
+  margin-inline-start: auto;
+  padding-inline: 0.375rem;
+  border-radius: 999px;
+  background: var(--gh-side-badge);
+  color: var(--gh-side-text);
+  font-size: 0.75rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+/* S17. A section that opens: a card of its own, the arrow at the right end, turning down when open. */
+.detail-section {
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-sm);
+  margin-bottom: var(--gh-gap);
+}
+
+.detail-section > summary {
+  align-items: center;
+  min-block-size: var(--gh-cardhead-h);
+  padding: calc(var(--gh-pad-y) - 0.125rem) var(--gh-pad-x);
+  border-radius: var(--gh-radius-lg);
+}
+
+.detail-section > summary:hover {
+  background: var(--gh-hover);
+}
+
+.detail-section[open] > summary {
+  border-block-end: 1px solid var(--gh-border-soft);
+  border-end-start-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.detail-section > summary h2 {
+  font-size: var(--gh-h2);
+}
+
+.detail-summary {
+  flex: 1;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+.detail-body {
+  padding: var(--gh-pad-y) var(--gh-pad-x);
+}
+
+/* S18. Tabs: a line under them, the current one bold with a green bar. */
+.tabs a {
+  padding: 0.5rem 0.125rem;
+  color: var(--gh-text-2);
+  font-weight: 600;
+  border-bottom-width: 2px;
+}
+
+.tabs a:hover {
+  color: var(--gh-text);
+  text-decoration: none;
+}
+
+.tabs a[aria-current="page"] {
+  color: var(--gh-text);
+}
+
+/* The time zone of the times, once, in the person's menu (design review DR-26). */
+.user-menu__zone {
+  margin: 0;
+  padding: 0.25rem 0.75rem 0.5rem;
+  max-inline-size: 16rem;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+.user-menu__zone[hidden] {
+  display: none;
+}
+
+/* S20. The time-zone line: small and muted. */
+.time-zone {
+  margin-top: 0;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+/* S22. "Updated hh:mm:ss" small and muted; Refresh a small outlined button. */
+.live-bar .live-updated {
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+  font-variant-numeric: tabular-nums;
+}
+
+.live-bar .live-refresh {
+  min-height: var(--gh-btn-sm-h);
+  padding: 0 0.5625rem;
+  font-size: var(--gh-fs-sm);
+  border-radius: var(--gh-radius-sm);
+}
+
+/* The page heading (S3): the title in the demo's spacing. */
+h1.page-heading {
+  font-size: var(--gh-h1);
+  line-height: var(--gh-h1-lh);
+  letter-spacing: -0.025em;
+}
+
+.page-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  margin: 0 0 0.25rem;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+.page-back a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Design review DR-12: the top bar's trail names the page and links its place, so the line above the title shows only where the trail
+   does not (a narrow window). */
+@media (min-width: 52.01rem) {
+  .page-back--narrow {
+    display: none;
+  }
+}
+
+.crumbs li > a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.crumbs li > a:hover {
+  color: var(--gh-text);
+  text-decoration: underline;
+}
+
+.crumb-here:empty {
+  display: none;
+}
+
+.crumb-here > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-back a::before {
+  content: "\2039";
+  margin-inline-end: 0.25rem;
+}
+
+.page-back a:hover {
+  color: var(--gh-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* S15. The sidebar's foot: the version and the third-party components. */
+.side-foot {
+  flex: none;
+  display: grid;
+  gap: 0.25rem;
+  padding: 0.75rem 0.875rem 0.875rem;
+  border-block-start: 1px solid var(--gh-side-line);
+  color: var(--gh-side-muted);
+  font-size: 0.75rem;
+}
+
+.side-foot a {
+  color: var(--gh-side-muted);
+  text-underline-offset: 3px;
+}
+
+.side-foot a:hover {
+  color: var(--gh-side-text);
+}
+
+/* S12. Needs you: one card with a tinted title bar; each item a row on the card's ground, a tinted icon square, the title, its lines
+   small and muted, the fix an outlined button. A Needs you box on its own (a library's page) is such a card with one row. */
+.needs-you {
+  margin-bottom: var(--gh-gap);
+  background: var(--gh-surface);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.needs-you > h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--gh-cardhead-h);
+  margin: 0;
+  padding: calc(var(--gh-pad-y) - 0.125rem) var(--gh-pad-x);
+  border-block-end: 1px solid var(--gh-card-header-border);
+  border-start-start-radius: calc(var(--gh-radius-lg) - 1px);
+  border-start-end-radius: calc(var(--gh-radius-lg) - 1px);
+  background: var(--gh-card-header-bg);
+  color: var(--gh-card-header-fg);
+  font-size: var(--gh-h2);
+}
+
+.needs-you > .needs-none {
+  margin: 0;
+  padding: var(--gh-pad-y) var(--gh-pad-x);
+}
+
+.needs-you .needs-list {
+  gap: 0;
+  margin: 0;
+}
+
+.needs-item,
+.needs-box {
+  align-items: flex-start;
+  gap: 0.375rem 0.75rem;
+  padding: calc(var(--gh-pad-y) - 0.1875rem) var(--gh-pad-x);
+  border-radius: 0;
+  background: transparent;
+  color: var(--gh-text);
+}
+
+.needs-you :is(.needs-list > li, .needs-box) + :is(li, .needs-box),
+.needs-you .needs-list + .needs-box {
+  border-block-start: 1px solid var(--gh-border-soft);
+}
+
+.needs-box:not(.needs-you .needs-box) {
+  margin: 0 0 var(--gh-gap);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  background: var(--gh-surface);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.needs-item--warning,
+.needs-item--failed {
+  background: transparent;
+  color: var(--gh-text);
+}
+
+.needs-item > .icon,
+.needs-box > .icon {
+  box-sizing: border-box;
+  inline-size: 1.875rem;
+  block-size: 1.875rem;
+  padding: 0.4375rem;
+  margin: 0;
+  border-radius: var(--gh-radius);
+  align-self: flex-start;
+  flex: none;
+}
+
+.needs-item--warning > .icon {
+  background: var(--gh-warn-bg);
+  color: var(--gh-warn-text);
+}
+
+.needs-item--failed > .icon {
+  background: var(--gh-fail-bg);
+  color: var(--gh-fail-text);
+}
+
+.needs-item :is(h2, h3),
+.needs-box h2 {
+  font-size: inherit;
+  font-weight: 600;
+  color: var(--gh-text);
+}
+
+.needs-item p,
+.needs-box p,
+.needs-fix p {
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+}
+
+.needs-item p strong {
+  color: var(--gh-text-2);
+}
+
+.needs-item a:not(.button),
+.needs-box a:not(.button) {
+  color: var(--gh-primary-text);
+  font-weight: 600;
+}
+
+/* The fix is an outlined button, as every row's action in the demo. */
+.needs-item .button,
+.needs-box .button {
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  border-color: var(--gh-border-strong);
+  box-shadow: var(--gh-shadow-sm);
+}
+
+.needs-item .button:hover,
+.needs-box .button:hover {
+  background: var(--gh-hover);
+  border-color: var(--gh-control-border);
+}
+
+/* S21. Menus and forms that open from a button (BL-867): the demo's menu, over the page; shell.js places them in the window. */
+.menu-list,
+.pop-body {
+  z-index: 40;
+  background: var(--gh-overlay);
+  border: 1px solid var(--gh-border);
+  border-radius: var(--gh-radius-lg);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.menu-list.is-placed,
+.pop-body.is-placed {
+  position: fixed;
+  right: auto;
+  margin: 0;
+  overflow-y: auto;
+}
+
+.menu-list a:hover {
+  background: var(--gh-hover);
+}
+
+/* S19. Filters that apply as they change (shell.js): their Filter button is not needed. */
+.filters.is-auto button[type="submit"] {
+  display: none;
+}
+
+/* A row that needs you says so in a small tag beside its name, as the design demo's "Needs you" (BL-871). */
+.row-flag {
+  display: inline-flex;
+  align-items: center;
+  block-size: 1.25rem;
+  margin: 0 0 0 0.5rem;
+  padding-inline: 0.4375rem;
+  border-radius: 0.3125rem;
+  background: var(--gh-warn-bg);
+  color: var(--gh-warn-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* The second pass against the design demo (CH-1709, BL-911): the patterns the owner's pages share, so every page that uses them gains. */
+
+/* A card that starts with its heading (About, License, an item's editor) gets the demo's title bar: the heading on the card's tint, its
+   status chip at the bar's right end, the rest on the card's ground. The bar is the card's ::before, a grid item under the heading and the
+   chip, so the markup stays as it is. */
+.card:not(.card--titled, .list-card, .flush, .card--flush):has(> h2:first-child) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 0;
+  padding: 0;
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush):has(> h2:first-child)::before {
+  content: "";
+  grid-column: 1 / -1;
+  grid-row: 1;
+  background: var(--gh-card-header-bg);
+  border-block-end: 1px solid var(--gh-card-header-border);
+  border-start-start-radius: calc(var(--gh-radius-lg) - 1px);
+  border-start-end-radius: calc(var(--gh-radius-lg) - 1px);
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush):has(> h2:first-child) > * {
+  grid-column: 1 / -1;
+  min-inline-size: 0;
+  margin-inline: var(--gh-pad-x);
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush) > h2:first-child {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-block-size: var(--gh-cardhead-h);
+  margin: 0;
+  padding: calc(var(--gh-pad-y) - 0.25rem) var(--gh-pad-x);
+  color: var(--gh-card-header-fg);
+  font-size: var(--gh-h2);
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush) > h2:first-child:has(+ .badge) {
+  grid-column: 1;
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush) > h2:first-child + .badge {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: center;
+  margin: 0 var(--gh-pad-x) 0 0;
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush) > h2:first-child + :not(.badge),
+.card:not(.card--titled, .list-card, .flush, .card--flush) > h2:first-child + .badge + * {
+  margin-block-start: var(--gh-pad-y);
+}
+
+.card:not(.card--titled, .list-card, .flush, .card--flush):has(> h2:first-child) > :last-child:not(h2, .badge) {
+  margin-block-end: var(--gh-pad-y);
+}
+
+/* About and License: two cards a row in the wide column, as in the demo, not four narrow ones. */
+.about-column > .tiles {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  gap: var(--gh-gap);
+}
+
+.tile {
+  border-radius: var(--gh-radius-lg);
+}
+
+/* A title bar's quiet count or note sits at the bar's right end, as the demo's meta does. */
+.card-head > .card-meta {
+  margin-inline-start: auto;
+}
+
+.card-head > .card-meta + .card-actions {
+  margin-inline-start: 0;
+}
+
+/* A list's filters sit on the card's ground under its title bar (the demo's list head), each field at its own width; the bar keeps the
+   name, the list's own buttons and its count. */
+.list-filters {
+  padding: var(--gh-pad-y) var(--gh-pad-x) 0;
+}
+
+.list-filters > form.filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0.5rem 0.75rem;
+}
+
+.list-filters > form.filters .field {
+  flex: 0 1 auto;
+  min-inline-size: 0;
+  max-inline-size: none;
+  margin: 0;
+}
+
+.list-filters > form.filters .field > label {
+  white-space: nowrap;
+}
+
+.list-filters > form.filters :is(select, input:not([type="search"])) {
+  inline-size: auto;
+  min-inline-size: 10rem;
+  max-inline-size: 100%;
+}
+
+.list-filters > form.filters > a {
+  line-height: var(--gh-ctl-h);
+}
+
+.list-filters > form.filters input[type="search"] {
+  inline-size: 18rem;
+  max-inline-size: 100%;
+}
+
+.list-filters + .live-bar,
+.list-filters + * > .live-bar {
+  padding-block-start: 0.5rem;
+}
+
+/* A list draws its own arrow. The older rule above gave every list its colour with the background shorthand, which also took the arrow
+   away; this one has the weight to keep it. */
+select:not([multiple]) {
+  background-color: var(--gh-surface);
+  background-image: linear-gradient(45deg, transparent 50%, var(--gh-text-2) 50%), linear-gradient(135deg, var(--gh-text-2) 50%, transparent 50%);
+  background-position: calc(100% - 0.9375rem) 50%, calc(100% - 0.625rem) 50%;
+  background-size: 0.3125rem 0.3125rem, 0.3125rem 0.3125rem;
+  background-repeat: no-repeat;
+  padding-inline-end: 1.875rem;
+}
+
+/* Rows one line high at a desktop width, as in the demo, in a table whose columns have their widths (TableGroup): a cell that does not fit ends in "..." (shell.js puts the whole text in its
+   tooltip), never makes its row taller. A cell with a menu, a form or a control keeps its overflow, so nothing that opens from it is cut off and no control gets an ellipsis.
+   Below 48rem (and in the preview panel) cells wrap as before, so a zoomed page reflows. */
+@media (min-width: 48.0625rem) {
+  .table-group .list-table tbody > tr > :is(td, th):not(:has(details, form, [popover], input, select, button)) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .table-group .list-table tbody > tr > :is(td, th):not(:has(details, form, [popover], input, select, button)) > :is(p, div) {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .table-group .list-table tbody > tr > :is(td, th):not(:has(details, form, [popover], input, select, button)) .wraps {
+    word-break: normal;
+    overflow-wrap: normal;
+  }
+
+  .preview .list-table tbody > tr > :is(td, th) {
+    max-inline-size: none;
+    white-space: normal;
+  }
+}
+
+/* A facts table in a card has no gap between its terms and their values (the general rule for a list in a card has the weight to give it
+   one, which showed as a stripe of the card between the two columns). */
+.card .facts {
+  gap: 0;
+}
+
+/* A line that opens (Technical details, How to be sure) reads as the demo's: plain text after its arrow, underlined when pointed at, with
+   room above and below so it does not run into the text around it. */
+.needs-steps summary,
+details.why summary,
+details.row > summary {
+  text-decoration: none;
+}
+
+.needs-steps summary:hover,
+details.why summary:hover,
+details.row > summary:hover {
+  text-decoration: underline;
+}
+
+details.why {
+  margin-block: 0.75rem;
+}
+
+/* A group of fields in a card's form (The gateway, Signatures the agent accepts) is titled like the demo's: a small heading with room
+   above it, not a line of body text. */
+.card-body > form > fieldset:not(.choice-group) > legend {
+  margin-block: var(--gh-pad-y) 0.5rem;
+  padding: 0;
+  color: var(--gh-text);
+  font-size: 0.9375rem;
+  font-weight: 700;
+}
+
+/* A library's location on its name's line, quiet (as in the demo); the panel and the library's overview give it whole. */
+.row-location {
+  margin-inline-start: 0.5rem;
+  font-size: var(--gh-fs-sm);
+}
+
+/* A cell whose second line is a sentence the person must read whole (CH-1814 C: the day of a draft that is published automatically, the
+   reason a draft waits): it wraps at every width, so the day and the link after it are never behind an ellipsis. */
+@media (min-width: 48.0625rem) {
+  .table-group .list-table tbody > tr > :is(td, th).cell-wraps {
+    overflow: visible;
+    white-space: normal;
+    text-overflow: clip;
+  }
+}
+
+/* A quiet link after a line's sentence, such as Sign it now under Published automatically (CH-1814 C). */
+.row-open {
+  margin-inline-start: 0.75rem;
+  font-size: var(--gh-fs-sm);
+  font-weight: 600;
+}
+
+/* A settings page keeps its help ("How it works") beside the form from a page of 60rem, as the demo's settings do: a form is at most
+   45rem wide, so the rest of the width is the help's. Other pages keep the side column from 85rem (CH-1455, the owner's O3). */
+@container page (min-width: 60rem) {
+  .shell--settings .page:has(> .page-aside:not(:empty)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    column-gap: var(--gh-aside-gap);
+    align-items: start;
+  }
+
+  .shell--settings .page:has(> .page-aside:not(:empty)) > .page-aside {
+    margin-block-start: 0;
+  }
+}
+
+/* Choices as cards (when the gateway offers a new agent, and every choice like it): side by side across the form's width, as in the demo,
+   not narrow columns that make each text a tall block. */
+.rcards {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
+  max-inline-size: var(--gh-field-max);
+}
+
+/* The keyboard shortcuts' help panel (CH-1711): the design demo's, a modal dialog over a scrim, in the overlay colour of every theme. */
+.shortcut-help {
+  inline-size: calc(100% - 2rem);
+  max-inline-size: 33.75rem;
+  max-block-size: min(40rem, 86vh);
+  margin-block-start: 8vh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--gh-border);
+  border-radius: 0.875rem;
+  background: var(--gh-overlay);
+  color: var(--gh-text);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.shortcut-help::backdrop {
+  background: var(--gh-scrim);
+}
+
+.shortcut-help > .card-head {
+  position: sticky;
+  inset-block-start: 0;
+  border-start-start-radius: calc(0.875rem - 1px);
+  border-start-end-radius: calc(0.875rem - 1px);
+}
+
+.shortcut-help__close {
+  margin: 0 0 0 auto;
+}
+
+.shortcut-help__body {
+  padding: var(--gh-pad-y) var(--gh-pad-x);
+}
+
+.shortcut-help__body h3 {
+  margin: 0.75rem 0 0.25rem;
+  color: var(--gh-text-3);
+  font-size: var(--gh-fs-sm);
+  font-weight: 700;
+}
+
+.shortcut-help__body h3:first-of-type {
+  margin-block-start: 0;
+}
+
+.shortcut-list {
+  display: grid;
+  margin: 0;
+}
+
+.shortcut-list > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-block-size: 2rem;
+  border-block-end: 1px solid var(--gh-border-soft);
+}
+
+.shortcut-list dt,
+.shortcut-list dd {
+  margin: 0;
+}
+
+.shortcut-list dd {
+  display: flex;
+  gap: 0.25rem;
+}
+
+/* Said only when the person turned the single keys off. */
+.shortcut-help__off {
+  display: none;
+}
+
+:root[data-shortcuts="off"] .shortcut-help__off {
+  display: block;
+  margin: 0 0 0.75rem;
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--gh-radius);
+  background: var(--gh-surface-2);
+}
+
+/* The warning before the Manager signs a person out (BL-868): a modal dialog in the form of the shortcuts' panel. It has two texts: the
+   session was not used (Stay signed in), or its 8 hours are nearly over (no use helps, so only Close). session.js sets which. */
+.session-end {
+  inline-size: calc(100% - 2rem);
+  max-inline-size: 30rem;
+  margin-block-start: 16vh;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--gh-border);
+  border-radius: 0.875rem;
+  background: var(--gh-overlay);
+  color: var(--gh-text);
+  box-shadow: var(--gh-shadow-lg);
+}
+
+.session-end::backdrop {
+  background: var(--gh-scrim);
+}
+
+.session-end__body {
+  padding: var(--gh-pad-y) var(--gh-pad-x) 0;
+}
+
+.session-end__body p {
+  margin: 0 0 0.5rem;
+}
+
+.session-end__body strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.session-end__actions {
+  padding: 0.5rem var(--gh-pad-x) var(--gh-pad-y);
+}
+
+.session-end__actions form {
+  margin: 0;
+}
+
+.session-end[data-session-kind="unused"] .session-end__limit,
+.session-end[data-session-kind="limit"] .session-end__unused {
+  display: none;
+}
+
+.user-menu__item > kbd {
+  margin-inline-start: auto;
+}
+
+/* A row that has the keyboard's focus shows its cells whole (CH-1711): what the mouse reads in a cut cell's tooltip, the keyboard reads
+   in the row itself. A screen reader reads the whole text either way: an ellipsis only hides it from the eye. */
+@media (min-width: 48.0625rem) {
+  .table-group .list-table tbody > tr:focus-within > :is(td, th),
+  .table-group .list-table tbody > tr:focus-within > :is(td, th) > :is(p, div) {
+    overflow: visible;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+/* ==================================================================================================== 5. Page exceptions */
+
+/* The job, routine and workflow editor: the outline on the left, wider than a folder tree because a row carries its kind and
+   badges; the chosen row's panel and the settings stacked on the right. */
+.side-layout.editor-layout {
+  grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
+}
+
+/* Narrow: one column, as every side layout; here because this rule comes after the shared narrow one. */
+@media (max-width: 52rem) {
+  .side-layout.editor-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.editor-main {
+  display: grid;
+  gap: 1rem;
+  align-content: start;
+  min-width: 0;
+}
+
+.outline-tree {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.outline-tree > li {
+  border-radius: 0.25rem;
+  padding: 0.25rem 0.375rem;
+}
+
+.outline-tree > li + li {
+  margin-top: 0.125rem;
+}
+
+.outline-tree > li:hover,
+.outline-tree > li.is-selected {
+  background: var(--gh-bg);
+}
+
+.outline-tree > li.is-selected {
+  font-weight: 700;
+}
+
+.outline-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.125rem 0.375rem;
+  min-width: 0;
+}
+
+.outline-row .muted {
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+
+.outline-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+
+.outline-tree details > summary {
+  cursor: pointer;
+}
+
+/* The row of a job that opens sits beside its marker, not under it. */
+.outline-tree details > summary > .outline-row {
+  display: inline-flex;
+  vertical-align: top;
+  max-width: calc(100% - 1.25rem);
+}
+
+/* A job inside a routine opens to its tasks, under the tree's guide line. */
+.outline-tree--nested {
+  list-style: none;
+  margin: 0.25rem 0 0.25rem 0.9375rem;
+  padding-left: 0.625rem;
+  border-left: 1px solid var(--gh-border);
+  font-weight: 400;
+}
+
+.outline-tree--nested > li {
+  padding: 0.125rem 0;
+}
+
+/* Reorder (CH-1470): a row's grip beside it, shown by reorder.js; the row being dragged is dimmed and the pointer says so. */
+.outline-tree > li[data-reorder-row] {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+}
+
+.outline-tree > li[data-reorder-row] > details,
+.outline-tree > li[data-reorder-row] > .outline-row {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.reorder-grip {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.75rem;
+  min-height: 1.75rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0.25rem;
+  background: none;
+  color: var(--gh-text-muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+
+.reorder-grip[hidden] {
+  display: none;
+}
+
+.reorder-grip:hover {
+  color: var(--gh-text);
+  background: var(--gh-bg);
+}
+
+.reorder-grip:focus-visible {
+  outline: 3px solid var(--gh-focus);
+  outline-offset: 0;
+}
+
+.is-dragging,
+.is-dragging * {
+  cursor: grabbing;
+  user-select: none;
+}
+
+.is-dragged {
+  opacity: 0.5;
+}
+
+.reorder-help {
+  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+}
+
+.editor-add {
+  margin-top: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+.editor-add .field {
+  margin-bottom: 0.5rem;
+}
+
+.editor-panel fieldset {
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--gh-border);
+}
+
+/* A value's name, source, text and Remove on one line; a credential's note in place of the boxes. */
+.value-row,
+.saved-condition-use {
+  align-items: flex-end;
+}
+
+.value-row .field {
+  flex: 1 1 10rem;
+}
+
+.value-row .badge {
+  align-self: center;
+  margin: 0 0 0.75rem;
+}
+
+.saved-condition-use > button {
+  margin-bottom: 0.75rem;
+}
+
+/* The box that belongs to a radio choice (fail to, at least) sits under it, indented to its words. */
+.editor-panel select[name="failto"],
+.editor-panel input[name="min"] {
+  margin: 0 0 0.5rem 1.6rem;
+  width: auto;
+}
+
+/* Start: many device names, in columns that fill the card, as New job's were; the steps' headings as the numbered legends. */
+.device-pick {
+  columns: 18rem;
+  column-gap: 1.5rem;
+}
+
+.device-pick .choice {
+  break-inside: avoid;
+}
+
+.device-pick > label[for],
+.device-pick > textarea {
+  column-span: all;
+}
+
+.detail-form h2 {
+  font-size: 0.9375rem;
+  margin: 1rem 0 0.5rem;
+}
+
+/* Devices (BL-092): every cell keeps its words together; the Key and Agent columns are short words a narrow column would break. */
+table.devices td {
+  min-width: 7rem;
+}
+
+.device-id {
+  font-size: 0.8125rem;
+  overflow-wrap: anywhere;
+}
+
+/* A device's policy: a table on a wide screen, one block per setting on a narrow one. Only one is displayed, so assistive
+   technology meets it once. */
+table.policy td,
+table.policy th {
+  min-width: 8rem;
+}
+
+.policy-list {
+  display: none;
+}
+
+.policy-list > li {
+  border-top: 1px solid var(--gh-border);
+  padding: 0.75rem 0;
+}
+
+.policy-list h3 {
+  margin: 0;
+}
+
+@media (max-width: 52rem) {
+  .policy-wide {
+    display: none;
+  }
+
+  .policy-list {
+    display: block;
+  }
+}
+
+/* The audit page (BL-155, CH-242): the action column holds dotted names that must not break; a row's details stay readable. */
+/* An audit entry's detail as names and values (design review DR-10): one pair a line, the name quiet. */
+.audit-pairs {
+  display: grid;
+  gap: 0.0625rem;
+  margin: 0;
+}
+
+.audit-pairs > div {
+  display: flex;
+  gap: 0.375rem;
+  min-inline-size: 0;
+}
+
+.audit-pairs dt {
+  flex: none;
+  color: var(--gh-text-3);
+}
+
+.audit-pairs dt::after {
+  content: ":";
+}
+
+.audit-pairs dd {
+  margin: 0;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
+/* The pairs never make the table wider than its region: a long value wraps inside the cell. Named with the table and the element,
+   so the rule for a list of facts in a card (two columns) does not lay the pairs side by side. */
+table.audit dl.audit-pairs {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.0625rem;
+  margin: 0;
+  max-inline-size: 26rem;
+  white-space: normal;
+}
+
+/* The person and the subject keep a readable width: a name on one line, an id that breaks where it must. */
+table.audit td:nth-child(4) {
+  min-width: 13rem;
+}
+
+table.audit td:nth-child(5) {
+  min-width: 9rem;
+}
+
+table.audit td:nth-child(6) {
+  min-width: 17rem;
+}
+
+/* Design review DR-16: below 640 px the three long lists show their first columns, which fit, and not a table cut at the window's
+   edge with nothing to say so. The other columns are one press away: a row's name opens it. The table stays a table. */
+.narrow-rows-hint {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .table-wrap > table:is(.devices, .audit, .approvals-mine) {
+    min-width: 0;
+  }
+
+  table:is(.devices, .audit, .approvals-mine) :is(th, td):nth-child(n+4) {
+    display: none;
+  }
+
+  table:is(.devices, .audit, .approvals-mine) :is(th, td) {
+    min-width: 0;
+  }
+
+  .narrow-rows-hint {
+    display: block;
+    margin: 0.5rem var(--gh-pad-x);
+    color: var(--gh-text-3);
+    font-size: var(--gh-fs-sm);
+  }
+}
+
+table.audit td {
+  min-width: 6rem;
+}
+
+table.audit details {
+  max-width: 28rem;
+}
+
+table.audit td:nth-child(3) {
+  min-width: 10rem;
+}
+
+/* A job's Runs: the Job cell is the row's header; without its own minimum a narrow window squeezed it to one character a line
+   (BL-412). The Result cell holds a status, which must not break inside a word. */
+table.runs td {
+  min-width: 7rem;
+}
+
+table.runs th[scope="row"] {
+  min-width: 11rem;
+}
+
+table.runs th[scope="row"] + td {
+  min-width: 12rem;
+}
+
+/* Add an app's WinGet installers: the row's heading is a short architecture ("x86") and the first cell a radio, so they take no
+   list minimum, and the address keeps a readable width instead of a few letters a line (seen in the stage 2 captures). */
+table.installer-choice td:first-child,
+table.installer-choice th[scope="row"] {
+  min-width: 0;
+}
+
+table.installer-choice td.code {
+  min-width: 20rem;
+}
+
+/* The Software page (CH-422): the app's name and its library in the row's heading cell. */
+table.software td {
+  min-width: 6rem;
+}
+
+/* New job's devices: many short names, in columns that fill the width instead of one long list. */
+.job-devices {
+  columns: 18rem;
+  column-gap: 1.5rem;
+}
+
+.job-devices .choice {
+  break-inside: avoid;
+}
+
+/* A device New job warns about (CH-498): the warning pair, beside its name, never instead of it. */
+.choice-warning {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0 0.4rem;
+  border-radius: 0.25rem;
+  background: var(--gh-warning-bg);
+  color: var(--gh-warning-text);
+  font-size: 0.8125rem;
+}
+
+/* The Greenhold folder of New job (CH-834): one link per standard task, its name and what it does; the chosen one marked. */
+.standard-jobs > li > a {
+  display: block;
+  padding: 0.625rem 0.875rem;
+  margin-bottom: 0.5rem;
+  border: 1px solid var(--gh-border);
+  border-radius: 0.5rem;
+  background: var(--gh-surface);
+  color: var(--gh-text);
+  text-decoration: none;
+}
+
+.standard-jobs > li > a[aria-current="true"] {
+  border: 2px solid var(--gh-primary);
+}
+
+.standard-jobs .standard-name {
+  display: block;
+  font-weight: 700;
+}
+
+/* WinGet's results on Add an app: the app's name, ID and version, and Add beside them (below them on a narrow screen). */
+.app-results > li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.625rem 0;
+  border-top: 1px solid var(--gh-border);
+}
+
+.app-result__text {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.app-result__text p {
+  margin: 0;
+}
+
+/* The script editor's own rules (CH-1468) are in script-editor.css, loaded on the editor page only. */
+
+/* New job's Review (CH-459): one row per answer, as the setup wizard's Review, with Change beside it. As specific as `.card dl`,
+   which lays a card's lists out in two columns: Review's rows are one below the other. */
+.card dl.review-rows {
+  display: block;
+  margin: 0 0 1rem;
+}
+
+.review-row {
+  display: grid;
+  grid-template-columns: 9rem minmax(0, 1fr) auto;
+  gap: 0.25rem 1rem;
+  padding: 0.625rem 0;
+  border-bottom: 1px solid var(--gh-border);
+}
+
+.review-row dt {
+  font-weight: 700;
+  color: var(--gh-text);
+}
+
+.review-row dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 40rem) {
+  .review-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+
+  .review-row dd:not(.review-change) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* A license text on the Third-party components page: as written, wrapped, never wider than the panel. */
+pre.license-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 24rem;
+  overflow: auto;
+  font-size: 0.8125rem;
+}
+
+/* ==================================================================================================== 6. Motion (CH-1155, BL-491) */
+
+/*
+  The only place in this file with a transition or an animation. Motion is functional: it shows what changed, never decorates. The
+  list is the owner's: a sliding highlight on a choice, a placeholder shimmer while a part loads, a drawn check mark, a message that
+  slides in, a chevron that turns with a section that opens and closes smoothly, a counter that rolls, a short shake of a wrong
+  field, and the fill of a button that asks you to hold it. Nothing else: no confetti, hearts, gooey shapes, flips, particles or
+  moving backgrounds.
+
+  It is off in three ways, each of which stops every rule below:
+    1. The rules are inside @media (prefers-reduced-motion: no-preference): a browser or system that asks for less never matches them.
+    2. Each rule starts with :root:not([data-motion="off"]): an administrator turned motion off in Settings > Appearance, and the page
+       says so on its <html> element.
+    3. The two rules at the end of this part switch every animation and transition off again, whatever a rule above says.
+  A new rule goes inside the media query, behind the :root selector. MotionTests reads this file and fails on one that does not.
+
+  Timing: 150 to 250 ms for a change of state. The looping placeholder is the one exception, and it is a loop, not a change.
+*/
+
+:root {
+  --gh-motion-fast: 150ms;
+  --gh-motion-base: 200ms;
+  --gh-motion-slow: 250ms;
+  --gh-motion-loop: 1200ms;
+  --gh-ease: cubic-bezier(0.2, 0, 0, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* A section that opens and closes: its content grows from nothing, where the browser can do it (interpolate-size, ::details-content);
+     elsewhere it opens at once. Only sections whose content is an ordinary block, not the grid of the Status rows. */
+  :root:not([data-motion="off"]) {
+    interpolate-size: allow-keywords;
+  }
+
+  :root:not([data-motion="off"]) .nav-group::details-content,
+  :root:not([data-motion="off"]) .more-info::details-content,
+  :root:not([data-motion="off"]) details.why::details-content,
+  :root:not([data-motion="off"]) details.checks::details-content,
+  :root:not([data-motion="off"]) .needs-steps::details-content,
+  :root:not([data-motion="off"]) .detail-section::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition: block-size var(--gh-motion-base) var(--gh-ease), content-visibility var(--gh-motion-base) allow-discrete;
+  }
+
+  :root:not([data-motion="off"]) .nav-group[open]::details-content,
+  :root:not([data-motion="off"]) .more-info[open]::details-content,
+  :root:not([data-motion="off"]) details.why[open]::details-content,
+  :root:not([data-motion="off"]) details.checks[open]::details-content,
+  :root:not([data-motion="off"]) .needs-steps[open]::details-content,
+  :root:not([data-motion="off"]) .detail-section[open]::details-content {
+    block-size: auto;
+  }
+
+  /* Chevrons turn. The sidebar's is an icon turned half way; a row's is two borders turned on their corner. */
+  :root:not([data-motion="off"]) .nav-group > summary .icon,
+  :root:not([data-motion="off"]) details > summary::before,
+  :root:not([data-motion="off"]) .chip-rows > li > details > summary::after {
+    transition: transform var(--gh-motion-base) var(--gh-ease), margin var(--gh-motion-base) var(--gh-ease);
+  }
+
+  :root:not([data-motion="off"]) .nav-link,
+  :root:not([data-motion="off"]) button,
+  :root:not([data-motion="off"]) .button {
+    transition: background-color var(--gh-motion-fast) var(--gh-ease);
+  }
+
+  /* A part of the page that is loading: a thin bar of light moves along its top edge. live.js sets aria-busy when an answer is slow;
+     .skeleton is the same light on a block that stands for what is coming. */
+  :root:not([data-motion="off"]) [data-live-src][aria-busy="true"] {
+    position: relative;
+  }
+
+  :root:not([data-motion="off"]) [data-live-src][aria-busy="true"]::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gh-border) 0%, var(--gh-primary) 50%, var(--gh-border) 100%) 0 0 / 200% 100%;
+    animation: gh-shimmer var(--gh-motion-loop) linear infinite;
+  }
+
+  :root:not([data-motion="off"]) .loading-cell {
+    background: linear-gradient(90deg, var(--gh-skel) 0%, var(--gh-skel-hi) 40%, var(--gh-skel) 80%) 0 0 / 300% 100%;
+    animation: gh-shimmer var(--gh-motion-loop) linear infinite;
+  }
+
+  :root:not([data-motion="off"]) .skeleton {
+    border-radius: 0.25rem;
+    background: linear-gradient(90deg, var(--gh-skel) 0%, var(--gh-skel-hi) 50%, var(--gh-skel) 100%) 0 0 / 200% 100%;
+    animation: gh-shimmer var(--gh-motion-loop) linear infinite;
+  }
+
+  /* A sidebar group's arrow turns as it opens. */
+  :root:not([data-motion="off"]) .nav-group > summary .icon {
+    transition: transform var(--gh-motion-fast) var(--gh-ease);
+  }
+
+  /* A message about what an action did slides in once, and the check mark of a success is drawn. */
+  :root:not([data-motion="off"]) .notice.toast {
+    animation: gh-toast-in var(--gh-motion-slow) var(--gh-ease) both;
+  }
+
+  :root:not([data-motion="off"]) .notice--ok.toast .icon path {
+    stroke-dasharray: 20;
+    stroke-dashoffset: 20;
+    animation: gh-draw var(--gh-motion-slow) var(--gh-ease) var(--gh-motion-fast) forwards;
+  }
+
+  /* A field with a wrong value shakes once. Its error text is on the page all the time; the shake only points to it. */
+  :root:not([data-motion="off"]) input[aria-invalid="true"],
+  :root:not([data-motion="off"]) textarea[aria-invalid="true"],
+  :root:not([data-motion="off"]) select[aria-invalid="true"],
+  :root:not([data-motion="off"]) .field:has(.field-error:not([hidden])) > input,
+  :root:not([data-motion="off"]) .field:has(.field-error:not([hidden])) > select {
+    animation: gh-shake var(--gh-motion-slow) var(--gh-ease) 1;
+  }
+
+  /* A button that asks to be held (data-hold): the fill grows while the hold lasts. motion.js sets is-holding and the length of the hold. */
+  :root:not([data-motion="off"]) button[data-hold] {
+    position: relative;
+    overflow: hidden;
+  }
+
+  :root:not([data-motion="off"]) button[data-hold]::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: currentColor;
+    opacity: 0.3;
+    transform: scaleX(0);
+    transform-origin: left center;
+    transition: transform var(--gh-motion-fast) var(--gh-ease);
+    pointer-events: none;
+  }
+
+  :root:not([data-motion="off"]) button[data-hold].is-holding::after {
+    transform: scaleX(1);
+    transition: transform var(--gh-hold, 1000ms) linear;
+  }
+
+  @keyframes gh-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+
+    to {
+      background-position: -100% 0;
+    }
+  }
+
+  @keyframes gh-toast-in {
+    from {
+      opacity: 0;
+      transform: translateY(-0.75rem);
+    }
+
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes gh-draw {
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes gh-shake {
+    20% {
+      transform: translateX(-4px);
+    }
+
+    40% {
+      transform: translateX(4px);
+    }
+
+    60% {
+      transform: translateX(-3px);
+    }
+
+    80% {
+      transform: translateX(2px);
+    }
+  }
+}
+
+/* The two switches that stop everything above, whatever a rule says: the browser's preference, and the administrator's setting. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+:root[data-motion="off"] *,
+:root[data-motion="off"] *::before,
+:root[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* The line under a button that asks to be held (motion.js adds it): plain text, so it shows with motion off as well. */
+.hold-hint {
+  display: block;
+  margin-top: 0.25rem;
+  color: var(--gh-text-muted);
+  font-size: 0.8125rem;
+}
+
+/* ==================================================================================================== Design review DR-24
+   Every card's title sat on a tinted band, so a page was a stack of equal banded boxes and nothing stood out. A card's title bar is now
+   the card's own ground with the hairline under it; the tint is kept for one thing, Needs you. Done with the token alone:
+   the title bar's ground is the surface colour in every card, list and section; Needs you is none of those and keeps the theme's tint.
+   Remove this block to have the bands again. */
+.page :is(.card, .list-card, .detail-section, .preview) {
+  --gh-card-header-bg: var(--gh-surface);
+}

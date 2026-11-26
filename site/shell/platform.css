@@ -1,0 +1,142 @@
+/* The platform, administration and settings pages, and the parts built with them (BL-698, BL-753). Colours are tokens only
+   (Assets/themes); sizes from the density tokens of shell.css part 1; logical properties. */
+
+/* A table group (TableGroup, CH-1492): the tables share their column widths. Each named column has the width of its kind; the column
+   without a name takes the rest. Headers wrap, so a longer language makes a header taller, never a column wider. */
+.table-group .list-table {
+  table-layout: fixed;
+  inline-size: 100%;
+}
+
+.table-group .list-table th[scope="col"] {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.table-group .list-table td,
+.table-group .list-table th[scope="row"] {
+  overflow-wrap: anywhere;
+}
+
+.table-group .tg-select { inline-size: 2.75rem; }
+.table-group .tg-id { inline-size: 6rem; }
+.table-group .tg-type { inline-size: clamp(7rem, 12vw, 11rem); } /* a type as a tag: Order, second signature (CH-1709) */
+.table-group .tg-time { inline-size: clamp(7.5rem, 11vw, 10rem); }
+.table-group .tg-status { inline-size: clamp(10rem, 16vw, 15rem); }
+.table-group .tg-actions { inline-size: 9.5rem; } /* one button: Remove, Withdraw */
+
+/* Below the width where five columns fit, the table scrolls inside its own region (TableRegion) rather than squeezing the name. */
+.table-group .table-wrap .list-table {
+  min-inline-size: 40rem;
+}
+
+/* A table with an actions column has six: the name keeps about 12rem before the table scrolls (the Access lists). */
+.table-group .table-wrap .list-table:has(col.tg-actions) {
+  min-inline-size: 52rem;
+}
+
+/* A button in a cell is never wider than its column: a longer label (Remove the approval, or another language) wraps. */
+.table-group .list-table td button {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+
+/* The Settings index (CH-1395): each group a card, each page a row with an arrow, its name and one line, as in the design demo (BL-871). */
+.settings-index {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.settings-index li + li {
+  border-block-start: 1px solid var(--gh-border-soft);
+}
+
+.settings-index a {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+  min-block-size: var(--gh-row-h);
+  padding-block: 0.625rem;
+  padding-inline: var(--gh-pad-x);
+  color: var(--gh-text);
+  text-decoration: none;
+}
+
+.settings-index a:hover {
+  background: var(--gh-hover);
+}
+
+.settings-index a:focus-visible {
+  outline: 2px solid var(--gh-focus);
+  outline-offset: -2px;
+}
+
+.settings-index a::before {
+  content: "";
+  flex: none;
+  box-sizing: border-box;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  margin-block-start: 0.4375rem;
+  border-block-start: 1.5px solid var(--gh-text-3);
+  border-inline-end: 1.5px solid var(--gh-text-3);
+  transform: rotate(45deg);
+}
+
+.settings-index__text {
+  display: grid;
+  gap: 0.125rem;
+  min-inline-size: 0;
+}
+
+.settings-index__name {
+  font-weight: 700;
+  color: var(--gh-text);
+}
+
+.settings-index__line {
+  color: var(--gh-text-2);
+  font-size: var(--gh-fs-sm);
+  max-inline-size: 75ch;
+}
+
+/* A fieldset that only groups a form's fields so they can be disabled together: no frame, no space of its own. */
+.plain-fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-inline-size: 0;
+}
+
+/* Who has which role here (AccessHere, BL-752, CH-1566): one row a group, its role and where the role comes from. */
+.access-here {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.access-here li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 12px;
+  padding-block: 8px;
+  padding-inline: var(--gh-pad-x);
+  border-block-end: 1px solid var(--gh-border);
+}
+
+.access-here__group {
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+
+.access-here__from {
+  grid-column: 1 / -1;
+  color: var(--gh-text-2);
+}
+
+.access-here__foot {
+  margin: 0;
+  padding-block: 10px;
+  padding-inline: var(--gh-pad-x);
+}
